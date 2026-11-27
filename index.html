@@ -1,0 +1,2121 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🛒 Melhores Ofertas Amazon | Produtos Recomendados</title>
+    <meta name="description" content="Descubra os melhores produtos selecionados na Amazon com ofertas exclusivas.">
+    <meta property="og:title" content="Melhores Ofertas Amazon">
+    <meta property="og:description" content="Produtos selecionados com as melhores ofertas da Amazon">
+    <meta property="og:type" content="website">
+    <style>
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --bg-card: #ffffff;
+            --text-primary: #1a1a2e;
+            --text-secondary: #555555;
+            --text-muted: #888888;
+            --border-color: #e8e8e8;
+            --accent: #ff9900;
+            --accent-hover: #e88b00;
+            --accent-light: #fff3e0;
+            --shadow: 0 2px 12px rgba(0,0,0,0.08);
+            --shadow-hover: 0 8px 30px rgba(0,0,0,0.12);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --header-bg: rgba(255,255,255,0.95);
+            --badge-bg: #ff4444;
+            --input-bg: #f5f5f5;
+            --overlay-bg: rgba(0,0,0,0.5);
+            --success: #4caf50;
+            --danger: #f44336;
+            --github-bg: #24292f;
+            --github-hover: #1b1f23;
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0f0f1a;
+            --bg-secondary: #1a1a2e;
+            --bg-card: #1e1e32;
+            --text-primary: #f0f0f0;
+            --text-secondary: #b0b0b0;
+            --text-muted: #777777;
+            --border-color: #2a2a40;
+            --accent: #ff9900;
+            --accent-hover: #ffad33;
+            --accent-light: #2a2000;
+            --shadow: 0 2px 12px rgba(0,0,0,0.3);
+            --shadow-hover: 0 8px 30px rgba(0,0,0,0.5);
+            --header-bg: rgba(15,15,26,0.95);
+            --input-bg: #16162a;
+            --overlay-bg: rgba(0,0,0,0.7);
+            --github-bg: #30363d;
+            --github-hover: #3c444d;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            transition: background-color var(--transition), color var(--transition);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: var(--header-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 16px 24px;
+            transition: all var(--transition);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            text-decoration: none;
+        }
+
+        .logo span { color: var(--accent); }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* Theme Toggle */
+        .theme-toggle {
+            position: relative;
+            width: 56px;
+            height: 30px;
+            border-radius: 15px;
+            background: var(--bg-secondary);
+            border: 2px solid var(--border-color);
+            cursor: pointer;
+            transition: all var(--transition);
+            display: flex;
+            align-items: center;
+            padding: 0 4px;
+        }
+
+        .theme-toggle::before { content: '☀️'; position: absolute; left: 6px; font-size: 14px; }
+        .theme-toggle::after { content: '🌙'; position: absolute; right: 6px; font-size: 14px; }
+
+        .theme-toggle .toggle-ball {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--accent);
+            transition: transform var(--transition);
+            position: relative;
+            z-index: 1;
+        }
+
+        [data-theme="dark"] .theme-toggle .toggle-ball { transform: translateX(26px); }
+
+        /* Admin Button */
+        .admin-btn {
+            background: var(--github-bg);
+            color: #fff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: var(--radius-sm);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .admin-btn:hover { background: var(--github-hover); transform: translateY(-1px); }
+        .admin-btn.active { background: var(--danger); }
+        .admin-btn svg { width: 16px; height: 16px; fill: currentColor; flex-shrink: 0; }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, var(--accent-light), var(--bg-secondary));
+            padding: 60px 24px;
+            text-align: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .hero h1 {
+            font-size: clamp(1.8rem, 4vw, 2.8rem);
+            font-weight: 800;
+            margin-bottom: 12px;
+            color: var(--text-primary);
+        }
+
+        .hero p {
+            font-size: clamp(1rem, 2vw, 1.2rem);
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Filter Bar */
+        .filter-bar {
+            max-width: 1200px;
+            margin: 24px auto;
+            padding: 0 24px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-tag {
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition);
+        }
+
+        .filter-tag:hover, .filter-tag.active {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+        }
+
+        /* Products Grid */
+        .products-section {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 24px;
+        }
+
+        /* Product Card */
+        .product-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            overflow: hidden;
+            transition: all var(--transition);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .product-badge {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: var(--badge-bg);
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            z-index: 2;
+        }
+
+        .product-image-wrapper {
+            width: 100%;
+            height: 220px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: var(--bg-secondary);
+            overflow: hidden;
+        }
+
+        .product-image {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            transition: transform var(--transition);
+        }
+
+        .product-card:hover .product-image { transform: scale(1.05); }
+
+        .product-image-placeholder {
+            width: 80px;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            opacity: 0.5;
+        }
+
+        .product-info {
+            padding: 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-category {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--accent);
+            margin-bottom: 6px;
+        }
+
+        .product-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .product-description {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            flex: 1;
+        }
+
+        .product-price {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .price-current { font-size: 1.4rem; font-weight: 800; color: var(--text-primary); }
+        .price-original { font-size: 0.9rem; color: var(--text-muted); text-decoration: line-through; }
+
+        .price-discount {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--success);
+            background: rgba(76, 175, 80, 0.1);
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+
+        .product-btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background: var(--accent);
+            color: #fff;
+            text-align: center;
+            text-decoration: none;
+            border-radius: var(--radius-sm);
+            font-weight: 700;
+            font-size: 0.9rem;
+            transition: all var(--transition);
+        }
+
+        .product-btn:hover { background: var(--accent-hover); transform: translateY(-1px); }
+
+        /* Card Actions */
+        .card-actions {
+            display: none;
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            gap: 6px;
+            z-index: 3;
+        }
+
+        .card-actions.visible { display: flex; }
+
+        .card-action-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all var(--transition);
+            background: var(--bg-card);
+            box-shadow: var(--shadow);
+        }
+
+        .card-action-btn:hover { transform: scale(1.1); }
+        .card-action-btn.delete-btn:hover { background: var(--danger); color: #fff; }
+
+        /* Login Modal (GitHub Auth) */
+        .login-modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: var(--overlay-bg);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .login-modal-overlay.active { display: flex; }
+
+        .login-modal {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            width: 100%;
+            max-width: 440px;
+            padding: 32px;
+            position: relative;
+            animation: slideUp 0.3s ease;
+            text-align: center;
+            box-shadow: var(--shadow-hover);
+        }
+
+        .login-modal h2 {
+            font-size: 1.3rem;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        .login-modal p {
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+        }
+
+        .login-modal .github-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            margin-bottom: 14px;
+        }
+
+        .login-modal .github-icon svg {
+            width: 32px;
+            height: 32px;
+            fill: currentColor;
+        }
+
+        .repo-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            font-size: 0.8rem;
+            font-family: monospace;
+            padding: 6px 12px;
+            border-radius: 999px;
+            margin-bottom: 18px;
+            text-decoration: none;
+            transition: border-color var(--transition);
+        }
+
+        .repo-badge:hover {
+            border-color: var(--accent);
+        }
+
+        .github-auth-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--github-bg);
+            color: #fff;
+            text-decoration: none;
+            border-radius: var(--radius-sm);
+            font-size: 0.92rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            transition: all var(--transition);
+        }
+
+        .github-auth-link:hover {
+            background: var(--github-hover);
+            transform: translateY(-1px);
+        }
+
+        .github-auth-link svg {
+            width: 18px;
+            height: 18px;
+            fill: currentColor;
+        }
+
+        .login-divider {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 14px 0;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .login-divider::before,
+        .login-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border-color);
+        }
+
+        .login-input {
+            width: 100%;
+            padding: 13px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            background: var(--input-bg);
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            margin-bottom: 12px;
+            transition: all var(--transition);
+            font-family: monospace;
+        }
+
+        .login-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(255, 153, 0, 0.1);
+        }
+
+        .login-submit {
+            width: 100%;
+            padding: 13px;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all var(--transition);
+        }
+
+        .login-submit:hover { background: var(--accent-hover); }
+        .login-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        .login-error {
+            color: var(--danger);
+            font-size: 0.85rem;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .login-error.visible { display: block; }
+
+        .modal-close {
+            position: absolute;
+            top: 16px; right: 16px;
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            border: none;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition);
+        }
+
+        .modal-close:hover { background: var(--danger); color: #fff; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        /* Quick Add Section */
+        .quick-add-section {
+            background: var(--bg-secondary);
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .quick-add-section h3 {
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        .quick-add-section .section-desc {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+        }
+
+        .quick-add-textarea {
+            width: 100%;
+            min-height: 100px;
+            padding: 14px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            background: var(--bg-card);
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            font-family: monospace;
+            transition: all var(--transition);
+            resize: vertical;
+            margin-bottom: 12px;
+        }
+
+        .quick-add-textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(255, 153, 0, 0.1);
+        }
+
+        .quick-add-textarea::placeholder {
+            color: var(--text-muted);
+            font-family: inherit;
+        }
+
+        .quick-add-btn {
+            padding: 14px 24px;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all var(--transition);
+            width: 100%;
+        }
+
+        .quick-add-btn:hover { background: var(--accent-hover); }
+        .quick-add-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        /* Loading spinner */
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2.5px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 0.8s linear infinite;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Preview Cards Container */
+        .preview-cards-container {
+            margin-top: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* Preview Card */
+        .preview-card {
+            display: none;
+            background: var(--bg-card);
+            border: 2px solid var(--accent);
+            border-radius: var(--radius);
+            padding: 16px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .preview-card.visible { display: block; }
+
+        .preview-card h4 {
+            font-size: 0.85rem;
+            color: var(--accent);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .preview-content {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .preview-image {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+            border-radius: 8px;
+            background: var(--bg-secondary);
+            flex-shrink: 0;
+        }
+
+        .preview-details { flex: 1; }
+
+        .preview-details h5 {
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+            line-height: 1.3;
+        }
+
+        .preview-details p {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .preview-details .preview-price {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-top: 4px;
+        }
+
+        .preview-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .preview-btn {
+            padding: 6px 12px;
+            border-radius: var(--radius-sm);
+            border: none;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition);
+        }
+
+        .preview-btn.confirm { background: var(--success); color: #fff; }
+        .preview-btn.confirm:hover { opacity: 0.9; }
+        .preview-btn.skip { background: var(--bg-secondary); color: var(--text-secondary); border: 1px solid var(--border-color); }
+        .preview-btn.skip:hover { border-color: var(--danger); color: var(--danger); }
+
+        .preview-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+
+        .preview-status.saved { background: rgba(76,175,80,0.1); color: var(--success); }
+        .preview-status.skipped { background: rgba(244,67,54,0.1); color: var(--danger); }
+        .preview-status.loading { background: rgba(255,153,0,0.1); color: var(--accent); }
+
+        /* Batch Actions */
+        .batch-actions {
+            display: none;
+            gap: 8px;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .batch-actions.visible { display: flex; flex-wrap: wrap; }
+
+        .batch-btn {
+            padding: 10px 20px;
+            border-radius: var(--radius-sm);
+            border: none;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all var(--transition);
+        }
+
+        .batch-btn.save-all { background: var(--success); color: #fff; }
+        .batch-btn.save-all:hover { opacity: 0.9; }
+        .batch-btn.skip-all { background: var(--bg-secondary); color: var(--text-secondary); border: 1px solid var(--border-color); }
+        .batch-btn.skip-all:hover { border-color: var(--danger); color: var(--danger); }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 24px; right: 24px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-left: 4px solid var(--success);
+            padding: 16px 24px;
+            border-radius: var(--radius-sm);
+            box-shadow: var(--shadow-hover);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+            transform: translateX(120%);
+            transition: transform 0.3s ease;
+            max-width: calc(100vw - 48px);
+        }
+
+        .toast.show { transform: translateX(0); }
+        .toast.error { border-left-color: var(--danger); }
+
+        .toast .undo-btn {
+            background: none;
+            border: none;
+            color: var(--accent);
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: underline;
+            font-size: 0.85rem;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 24px;
+            grid-column: 1 / -1;
+        }
+
+        .empty-state .icon { font-size: 4rem; margin-bottom: 16px; }
+        .empty-state h3 { font-size: 1.3rem; color: var(--text-primary); margin-bottom: 8px; }
+        .empty-state p { color: var(--text-secondary); }
+
+        /* Data Actions (Admin Bar) */
+        .data-actions {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            margin-top: 12px;
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+            padding: 0 24px;
+        }
+
+        .data-actions.visible { display: flex; flex-wrap: wrap; }
+
+        .admin-user-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-right: auto;
+        }
+
+        .admin-user-pill img {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+        }
+
+        .sync-status {
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+        }
+
+        .sync-status.syncing { color: var(--accent); border-color: var(--accent); }
+        .sync-status.synced { color: var(--success); border-color: var(--success); }
+        .sync-status.error { color: var(--danger); border-color: var(--danger); }
+
+        .data-btn {
+            padding: 8px 14px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all var(--transition);
+        }
+
+        .data-btn:hover { border-color: var(--accent); color: var(--accent); }
+        .data-btn.primary { background: var(--github-bg); color: #fff; border-color: var(--github-bg); }
+        .data-btn.primary:hover { background: var(--github-hover); color: #fff; }
+        .data-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        /* Search */
+        .search-bar {
+            max-width: 1200px;
+            margin: 24px auto 0;
+            padding: 0 24px;
+        }
+
+        .search-wrapper { position: relative; }
+
+        .search-input {
+            width: 100%;
+            padding: 14px 20px 14px 48px;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius);
+            background: var(--bg-card);
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: all var(--transition);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(255, 153, 0, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.1rem;
+            color: var(--text-muted);
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 40px 24px;
+            border-top: 1px solid var(--border-color);
+            margin-top: 60px;
+        }
+
+        .footer p { font-size: 0.85rem; color: var(--text-muted); }
+        .footer a { color: var(--accent); text-decoration: none; }
+
+        .footer .disclaimer {
+            margin-top: 12px;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content { flex-wrap: wrap; gap: 12px; }
+            .products-grid { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
+            .hero { padding: 40px 20px; }
+            .filter-bar { padding: 0 16px; }
+            .products-section { padding: 16px; }
+            .preview-content { flex-direction: column; align-items: center; text-align: center; }
+            .admin-btn span.btn-text { display: none; }
+        }
+
+        @media (max-width: 480px) {
+            .products-grid { grid-template-columns: 1fr; }
+            .logo { font-size: 1.1rem; }
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-secondary); }
+        ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <a href="#" class="logo">
+                🛒 <span>Ofertas</span>Top
+            </a>
+            <div class="header-actions">
+                <button class="admin-btn" id="adminToggle" title="Acessar Admin via GitHub">
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+                    <span class="btn-text">Admin</span>
+                </button>
+                <div class="theme-toggle" id="themeToggle" title="Alternar tema" role="button" aria-label="Alternar tema">
+                    <div class="toggle-ball"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Data Actions (Admin) -->
+    <div class="data-actions" id="dataActions">
+        <div class="admin-user-pill" id="adminUserPill" style="display:none;">
+            <img id="adminAvatar" src="" alt="Avatar GitHub">
+            <span id="adminUsername"></span>
+        </div>
+        <span class="sync-status" id="syncStatus">☁️ Pronto</span>
+        <button class="data-btn primary" id="syncNowBtn">☁️ Salvar no GitHub</button>
+        <a class="data-btn" id="openRepoBtn" href="#" target="_blank" rel="noopener noreferrer">🐙 Repositório</a>
+        <button class="data-btn" id="exportBtn">📤 Exportar</button>
+        <button class="data-btn" id="importBtn">📥 Importar</button>
+        <button class="data-btn" id="logoutBtn">🔒 Sair</button>
+        <input type="file" id="importFile" accept=".json" style="display:none">
+    </div>
+
+    <!-- Hero -->
+    <section class="hero">
+        <h1>🔥 As Melhores Ofertas da Amazon</h1>
+        <p>Produtos selecionados e recomendados com os melhores preços. Encontre tudo que você precisa!</p>
+    </section>
+
+    <!-- Quick Add (Admin) -->
+    <div class="products-section" id="quickAddSection" style="display:none;">
+        <div class="quick-add-section">
+            <h3>⚡ Adicionar Produtos por Link</h3>
+            <p class="section-desc">Cole um ou mais links de produtos Amazon (separados por <strong>;</strong> ou <strong>linha</strong>). As alterações são gravadas automaticamente em <code>products.json</code> no seu repositório GitHub.</p>
+            <textarea class="quick-add-textarea" id="quickAddTextarea" placeholder="https://www.amazon.com.br/dp/B09B8V1LZ3?tag=seutag-20&#10;https://www.amazon.com.br/dp/B08N9F3Z5T?tag=seutag-20&#10;https://www.amazon.com.br/dp/B092D1JNSR?tag=seutag-20"></textarea>
+            <button class="quick-add-btn" id="quickAddBtn">🔍 Buscar Todos os Produtos</button>
+            
+            <!-- Preview Cards -->
+            <div class="preview-cards-container" id="previewCardsContainer"></div>
+            
+            <!-- Batch Actions -->
+            <div class="batch-actions" id="batchActions">
+                <button class="batch-btn save-all" id="saveAllBtn">💾 Salvar Todos no GitHub</button>
+                <button class="batch-btn skip-all" id="skipAllBtn">✕ Descartar Todos</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search -->
+    <div class="search-bar">
+        <div class="search-wrapper">
+            <span class="search-icon">🔍</span>
+            <input type="text" class="search-input" id="searchInput" placeholder="Buscar produtos...">
+        </div>
+    </div>
+
+    <!-- Filter -->
+    <div class="filter-bar" id="filterBar">
+        <button class="filter-tag active" data-filter="all">Todos</button>
+    </div>
+
+    <!-- Products -->
+    <section class="products-section">
+        <div class="products-grid" id="productsGrid"></div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>© 2026 <strong>OfertasTop</strong> — Todos os direitos reservados</p>
+        <p class="disclaimer">
+            * Como Associado Amazon, ganhamos com compras qualificadas. Os preços e disponibilidade podem mudar a qualquer momento.
+        </p>
+    </footer>
+
+    <!-- Login Modal (GitHub Authentication) -->
+    <div class="login-modal-overlay" id="loginModal">
+        <div class="login-modal">
+            <button class="modal-close" id="loginModalClose" aria-label="Fechar">✕</button>
+            <div class="github-icon">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+            </div>
+            <h2>Autenticação via GitHub</h2>
+            <p>Autentique-se no GitHub com permissão <strong>repo</strong> para salvar inclusões e exclusões direto em <code>products.json</code>.</p>
+
+            <a id="repoBadgeLink" class="repo-badge" href="https://github.com" target="_blank" rel="noopener noreferrer">
+                📦 <span id="repoBadgeText">Detectando repositório...</span>
+            </a>
+
+            <a id="githubAuthBtn" class="github-auth-link" href="https://github.com/settings/tokens/new?scopes=repo&description=OfertasTop%20Admin" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+                1. Autenticar no GitHub e Gerar Token
+            </a>
+
+            <div class="login-divider">2. Cole o token gerado abaixo</div>
+
+            <input type="password" class="login-input" id="githubTokenInput" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" autocomplete="off">
+            <button class="login-submit" id="loginSubmit">🔓 Validar Acesso no GitHub</button>
+            <p class="login-error" id="loginError"></p>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast">
+        <span id="toastIcon">✅</span>
+        <span id="toastMsg">Salvo com sucesso!</span>
+        <button class="undo-btn" id="undoBtn" style="display:none">Desfazer</button>
+    </div>
+
+    <script>
+        // ==================== CONFIGURAÇÃO DO GITHUB ====================
+        // Se o site estiver em *.github.io/repositorio, o owner e o repo são detectados automaticamente.
+        // Caso use domínio próprio (ex.: 111072.xyz), ajuste o owner e o repo abaixo:
+        const GITHUB_FALLBACK = {
+            owner: 'Amsi72',
+            repo: 'amazon-ofertas'
+        };
+        const PRODUCTS_FILE_PATH = 'products.json';
+
+        function getGitHubRepoInfo() {
+            const host = window.location.hostname;
+            const pathParts = window.location.pathname.split('/').filter(Boolean);
+            if (host.endsWith('.github.io')) {
+                const owner = host.replace('.github.io', '');
+                const repo = pathParts.length > 0 ? pathParts[0] : `${owner}.github.io`;
+                return { owner, repo, url: `https://github.com/${owner}/${repo}` };
+            }
+            const { owner, repo } = GITHUB_FALLBACK;
+            return { owner, repo, url: `https://github.com/${owner}/${repo}` };
+        }
+
+        const repoInfo = getGitHubRepoInfo();
+
+        const DEFAULT_PRODUCTS = [
+            {
+                id: 1700000000001,
+                name: 'Echo Dot (5ª Geração) com Alexa',
+                description: 'Smart speaker com nosso melhor som. Vocês vão adorar o som premium com vocais nítidos, graves dinâmicos e áudio equilibrado.',
+                image: 'https://m.media-amazon.com/images/I/71xoR4A6q-L._AC_SL1500_.jpg',
+                price: 'R$ 249,90',
+                originalPrice: 'R$ 399,90',
+                category: 'Smart Home',
+                link: 'https://www.amazon.com.br/dp/B09B8V1LZ3?tag=seutag-20',
+                badge: '-38%'
+            },
+            {
+                id: 1700000000002,
+                name: 'Kindle 11ª Geração 16GB',
+                description: 'O Kindle mais leve e compacto. Tela antirreflexo de 6 polegadas com resolução de 300 ppi. Bateria de semanas.',
+                image: 'https://m.media-amazon.com/images/I/71BbMCBxTaL._AC_SL1200_.jpg',
+                price: 'R$ 349,90',
+                originalPrice: 'R$ 499,90',
+                category: 'E-readers',
+                link: 'https://www.amazon.com.br/dp/B08N9F3Z5T?tag=seutag-20',
+                badge: '-30%'
+            },
+            {
+                id: 1700000000003,
+                name: 'Fire TV Stick 4K com Alexa',
+                description: 'Streaming em 4K Ultra HD com Dolby Vision. Controle por voz com Alexa. Wi-Fi mais rápido.',
+                image: 'https://m.media-amazon.com/images/I/51YcBSPb2mL._AC_SL1000_.jpg',
+                price: 'R$ 299,90',
+                originalPrice: 'R$ 449,90',
+                category: 'Streaming',
+                link: 'https://www.amazon.com.br/dp/B092D1JNSR?tag=seutag-20',
+                badge: '-33%'
+            }
+        ];
+
+        // ==================== STATE ====================
+        let products = [];
+        let adminMode = false;
+        let isLoggedIn = false;
+        let githubUser = null;
+        let githubToken = null;
+        let syncPromise = Promise.resolve();
+        let currentFilter = 'all';
+        let searchQuery = '';
+        let pendingProducts = [];
+        let lastDeletedProduct = null;
+        let undoTimeout = null;
+
+        // ==================== DOM ====================
+        const productsGrid = document.getElementById('productsGrid');
+        const themeToggle = document.getElementById('themeToggle');
+        const adminToggle = document.getElementById('adminToggle');
+        const dataActions = document.getElementById('dataActions');
+        const adminUserPill = document.getElementById('adminUserPill');
+        const adminAvatar = document.getElementById('adminAvatar');
+        const adminUsername = document.getElementById('adminUsername');
+        const syncStatus = document.getElementById('syncStatus');
+        const syncNowBtn = document.getElementById('syncNowBtn');
+        const openRepoBtn = document.getElementById('openRepoBtn');
+        const searchInput = document.getElementById('searchInput');
+        const filterBar = document.getElementById('filterBar');
+        const toast = document.getElementById('toast');
+        const toastMsg = document.getElementById('toastMsg');
+        const toastIcon = document.getElementById('toastIcon');
+        const undoBtn = document.getElementById('undoBtn');
+        const quickAddSection = document.getElementById('quickAddSection');
+        const quickAddTextarea = document.getElementById('quickAddTextarea');
+        const quickAddBtn = document.getElementById('quickAddBtn');
+        const previewCardsContainer = document.getElementById('previewCardsContainer');
+        const batchActions = document.getElementById('batchActions');
+        const loginModal = document.getElementById('loginModal');
+        const githubTokenInput = document.getElementById('githubTokenInput');
+        const loginSubmit = document.getElementById('loginSubmit');
+        const loginError = document.getElementById('loginError');
+        const repoBadgeLink = document.getElementById('repoBadgeLink');
+        const repoBadgeText = document.getElementById('repoBadgeText');
+
+        // ==================== INIT ====================
+        async function init() {
+            repoBadgeLink.href = repoInfo.url;
+            repoBadgeText.textContent = `${repoInfo.owner}/${repoInfo.repo}`;
+            openRepoBtn.href = repoInfo.url;
+
+            loadTheme();
+            restoreAdminSession();
+            setupEventListeners();
+            await loadProducts();
+            renderProducts();
+            renderFilters();
+        }
+
+        // ==================== UTF-8 BASE64 HELPERS ====================
+        function utf8ToBase64(str) {
+            const bytes = new TextEncoder().encode(str);
+            let binary = '';
+            bytes.forEach(b => { binary += String.fromCharCode(b); });
+            return btoa(binary);
+        }
+
+        function base64ToUtf8(base64) {
+            const clean = base64.replace(/\s/g, '');
+            const binary = atob(clean);
+            const bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
+            return new TextDecoder().decode(bytes);
+        }
+
+        // ==================== GITHUB STORAGE ====================
+        function setSyncStatus(state, text) {
+            syncStatus.className = 'sync-status' + (state ? ' ' + state : '');
+            syncStatus.textContent = text;
+        }
+
+        async function loadProductsFromGitHubAPI() {
+            if (!githubToken) return null;
+            try {
+                const res = await fetch(
+                    `https://api.github.com/repos/${repoInfo.owner}/${repoInfo.repo}/contents/${PRODUCTS_FILE_PATH}?ref=${Date.now()}`,
+                    {
+                        headers: {
+                            'Authorization': `Bearer ${githubToken}`,
+                            'Accept': 'application/vnd.github+json'
+                        },
+                        cache: 'no-store'
+                    }
+                );
+                if (!res.ok) return null;
+                const data = await res.json();
+                if (!data.content) return null;
+                const parsed = JSON.parse(base64ToUtf8(data.content));
+                return Array.isArray(parsed) ? parsed : null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        async function loadProducts() {
+            // 1. Se o admin estiver logado, lê direto da API do GitHub (sempre atualizado, sem delay de cache do Pages)
+            if (isLoggedIn && githubToken) {
+                const apiProducts = await loadProductsFromGitHubAPI();
+                if (apiProducts) {
+                    products = apiProducts;
+                    localStorage.setItem('amazon_products', JSON.stringify(products));
+                    setSyncStatus('synced', '☁️ Sincronizado');
+                    return;
+                }
+            }
+
+            // 2. Para visitantes (ou se não houver token), lê o products.json publicado no repositório
+            try {
+                const res = await fetch(`./${PRODUCTS_FILE_PATH}?t=${Date.now()}`, { cache: 'no-store' });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (Array.isArray(data)) {
+                        products = data;
+                        localStorage.setItem('amazon_products', JSON.stringify(products));
+                        return;
+                    }
+                }
+            } catch (e) {
+                // Arquivo ainda não existe ou aberto via file://
+            }
+
+            // 3. Fallback para cache local ou produtos padrão
+            const stored = localStorage.getItem('amazon_products');
+            if (stored) {
+                try {
+                    const parsed = JSON.parse(stored);
+                    if (Array.isArray(parsed)) {
+                        products = parsed;
+                        return;
+                    }
+                } catch (e) {}
+            }
+
+            products = [...DEFAULT_PRODUCTS];
+            localStorage.setItem('amazon_products', JSON.stringify(products));
+        }
+
+        function saveProducts(commitMessage = 'Atualiza products.json via painel admin') {
+            // Salva imediatamente no cache local
+            localStorage.setItem('amazon_products', JSON.stringify(products));
+
+            // Se estiver autenticado no GitHub, enfileira o commit no repositório
+            if (isLoggedIn && githubToken) {
+                syncPromise = syncPromise.then(() => commitProductsToGitHub(commitMessage));
+                return syncPromise;
+            }
+            return Promise.resolve(false);
+        }
+
+        async function commitProductsToGitHub(commitMessage) {
+            if (!githubToken) return false;
+
+            setSyncStatus('syncing', '⏳ Salvando no GitHub...');
+            syncNowBtn.disabled = true;
+
+            const apiUrl = `https://api.github.com/repos/${repoInfo.owner}/${repoInfo.repo}/contents/${PRODUCTS_FILE_PATH}`;
+            const headers = {
+                'Authorization': `Bearer ${githubToken}`,
+                'Accept': 'application/vnd.github+json',
+                'Content-Type': 'application/json'
+            };
+
+            try {
+                // Busca o SHA atual do products.json (necessário para atualizar arquivo existente)
+                let sha = undefined;
+                const getRes = await fetch(apiUrl, { headers, cache: 'no-store' });
+                if (getRes.ok) {
+                    const fileData = await getRes.json();
+                    sha = fileData.sha;
+                } else if (getRes.status !== 404) {
+                    throw new Error(`Erro ao consultar repositório (${getRes.status}).`);
+                }
+
+                const jsonString = JSON.stringify(products, null, 2) + '\n';
+                const body = {
+                    message: commitMessage,
+                    content: utf8ToBase64(jsonString)
+                };
+                if (sha) body.sha = sha;
+
+                const putRes = await fetch(apiUrl, {
+                    method: 'PUT',
+                    headers,
+                    body: JSON.stringify(body)
+                });
+
+                if (!putRes.ok) {
+                    const errJson = await putRes.json().catch(() => ({}));
+                    throw new Error(errJson.message || `Falha ao gravar no GitHub (${putRes.status}).`);
+                }
+
+                setSyncStatus('synced', '☁️ Salvo no GitHub');
+                showToast('☁️ Alterações salvas no GitHub! (Publicação em ~1 min)');
+                return true;
+            } catch (err) {
+                setSyncStatus('error', '❌ Erro ao salvar');
+                showToast(`❌ Erro no GitHub: ${err.message}`, true);
+                return false;
+            } finally {
+                syncNowBtn.disabled = false;
+            }
+        }
+
+        // ==================== THEME ====================
+        function loadTheme() {
+            const saved = localStorage.getItem('amazon_theme') || 'light';
+            document.documentElement.setAttribute('data-theme', saved);
+        }
+
+        function toggleTheme() {
+            const current = document.documentElement.getAttribute('data-theme');
+            const next = current === 'light' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', next);
+            localStorage.setItem('amazon_theme', next);
+        }
+
+        // ==================== GITHUB AUTH ====================
+        function showLoginModal() {
+            loginModal.classList.add('active');
+            githubTokenInput.value = '';
+            loginError.classList.remove('visible');
+            setTimeout(() => githubTokenInput.focus(), 100);
+        }
+
+        function hideLoginModal() {
+            loginModal.classList.remove('active');
+            githubTokenInput.value = '';
+            loginError.classList.remove('visible');
+        }
+
+        async function attemptGitHubLogin() {
+            const token = githubTokenInput.value.trim();
+            if (!token) {
+                loginError.textContent = '⚠️ Cole o seu Personal Access Token do GitHub.';
+                loginError.classList.add('visible');
+                return;
+            }
+
+            loginSubmit.disabled = true;
+            loginSubmit.innerHTML = '<span class="spinner"></span>Validando no GitHub...';
+            loginError.classList.remove('visible');
+
+            try {
+                // 1. Valida o token e obtém o usuário autenticado
+                const userRes = await fetch('https://api.github.com/user', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Accept': 'application/vnd.github+json'
+                    }
+                });
+
+                if (!userRes.ok) {
+                    throw new Error('Token inválido ou expirado no GitHub.');
+                }
+
+                const userData = await userRes.json();
+
+                // 2. Verifica permissão de escrita/admin no repositório hospedado
+                const repoRes = await fetch(`https://api.github.com/repos/${repoInfo.owner}/${repoInfo.repo}`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Accept': 'application/vnd.github+json'
+                    }
+                });
+
+                if (repoRes.ok) {
+                    const repoData = await repoRes.json();
+                    const hasAccess = repoData.permissions && (repoData.permissions.admin || repoData.permissions.push);
+                    if (!hasAccess) {
+                        throw new Error(`A conta @${userData.login} não tem permissão de escrita em ${repoInfo.owner}/${repoInfo.repo}.`);
+                    }
+                } else {
+                    throw new Error(`Repositório ${repoInfo.owner}/${repoInfo.repo} não encontrado ou token sem escopo "repo".`);
+                }
+
+                githubUser = {
+                    login: userData.login,
+                    avatar: userData.avatar_url
+                };
+                githubToken = token;
+
+                sessionStorage.setItem('gh_admin_user', JSON.stringify(githubUser));
+                sessionStorage.setItem('gh_admin_token', githubToken);
+
+                isLoggedIn = true;
+                adminMode = true;
+                hideLoginModal();
+                activateAdminMode();
+
+                // Carrega a versão mais recente do products.json direto da API do GitHub
+                const apiProducts = await loadProductsFromGitHubAPI();
+                if (apiProducts) {
+                    products = apiProducts;
+                    localStorage.setItem('amazon_products', JSON.stringify(products));
+                    renderProducts();
+                    renderFilters();
+                    setSyncStatus('synced', '☁️ Sincronizado');
+                } else {
+                    setSyncStatus('', '☁️ products.json será criado ao salvar');
+                }
+
+                showToast(`🔓 Autenticado no GitHub como @${githubUser.login}!`);
+            } catch (err) {
+                loginError.textContent = '❌ ' + err.message;
+                loginError.classList.add('visible');
+            } finally {
+                loginSubmit.disabled = false;
+                loginSubmit.innerHTML = '🔓 Validar Acesso no GitHub';
+            }
+        }
+
+        function restoreAdminSession() {
+            const savedUser = sessionStorage.getItem('gh_admin_user');
+            const savedToken = sessionStorage.getItem('gh_admin_token');
+            if (savedUser && savedToken) {
+                try {
+                    githubUser = JSON.parse(savedUser);
+                    githubToken = savedToken;
+                    isLoggedIn = true;
+                    adminMode = true;
+                    activateAdminMode();
+                } catch (e) {
+                    sessionStorage.removeItem('gh_admin_user');
+                    sessionStorage.removeItem('gh_admin_token');
+                }
+            }
+        }
+
+        function activateAdminMode() {
+            adminToggle.classList.add('active');
+            dataActions.classList.add('visible');
+            quickAddSection.style.display = 'block';
+            if (githubUser) {
+                adminAvatar.src = githubUser.avatar;
+                adminUsername.textContent = `@${githubUser.login}`;
+                adminUserPill.style.display = 'inline-flex';
+            }
+            renderProducts();
+        }
+
+        function deactivateAdminMode() {
+            isLoggedIn = false;
+            adminMode = false;
+            githubUser = null;
+            githubToken = null;
+            sessionStorage.removeItem('gh_admin_user');
+            sessionStorage.removeItem('gh_admin_token');
+            adminToggle.classList.remove('active');
+            dataActions.classList.remove('visible');
+            adminUserPill.style.display = 'none';
+            quickAddSection.style.display = 'none';
+            renderProducts();
+            showToast('🔒 Sessão GitHub encerrada.');
+        }
+
+        // ==================== AMAZON PRODUCT FETCHER ====================
+        function extractASIN(url) {
+            const patterns = [
+                /\/dp\/([A-Z0-9]{10})/i,
+                /\/gp\/product\/([A-Z0-9]{10})/i,
+                /\/ASIN\/([A-Z0-9]{10})/i,
+                /amazon\.\w+\/.*?([A-Z0-9]{10})(?:[?/]|$)/i
+            ];
+            for (const pattern of patterns) {
+                const match = url.match(pattern);
+                if (match) return match[1].toUpperCase();
+            }
+            return null;
+        }
+
+        async function fetchProductData(url) {
+            const asin = extractASIN(url);
+            if (!asin) {
+                throw new Error('ASIN não identificado no link.');
+            }
+
+            const proxies = [
+                `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
+                `https://corsproxy.io/?${encodeURIComponent(url)}`,
+                `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(url)}`
+            ];
+
+            let html = null;
+
+            for (const proxyUrl of proxies) {
+                try {
+                    const response = await fetch(proxyUrl, {
+                        signal: AbortSignal.timeout(10000)
+                    });
+                    if (response.ok) {
+                        html = await response.text();
+                        if (html && html.length > 500) break;
+                    }
+                } catch (e) {
+                    continue;
+                }
+            }
+
+            if (!html) {
+                return generateFallbackData(asin, url);
+            }
+
+            return parseAmazonHTML(html, asin, url);
+        }
+
+        function parseAmazonHTML(html, asin, url) {
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, 'text/html');
+
+            let title = '';
+            const titleEl = doc.querySelector('#productTitle');
+            if (titleEl) {
+                title = titleEl.textContent.trim();
+            } else {
+                const ogTitle = doc.querySelector('meta[property="og:title"]');
+                if (ogTitle) title = ogTitle.getAttribute('content') || '';
+            }
+
+            let image = '';
+            const mainImg = doc.querySelector('#imgBlkFront, #landingImage, .imgTagWrapper img');
+            if (mainImg) {
+                image = mainImg.getAttribute('src') || mainImg.getAttribute('data-old-hires') || '';
+            }
+            if (!image) {
+                const ogImage = doc.querySelector('meta[property="og:image"]');
+                if (ogImage) image = ogImage.getAttribute('content') || '';
+            }
+            if (image && image.includes('images/I/')) {
+                image = image.replace(/\._[^.]+_\./, '.');
+            }
+
+            let description = '';
+            const descEl = doc.querySelector('#productDescription, #feature-bullets');
+            if (descEl) {
+                description = descEl.textContent.trim().substring(0, 300);
+            }
+            if (!description) {
+                const ogDesc = doc.querySelector('meta[property="og:description"]');
+                if (ogDesc) description = ogDesc.getAttribute('content') || '';
+            }
+            if (!description) {
+                const metaDesc = doc.querySelector('meta[name="description"]');
+                if (metaDesc) description = metaDesc.getAttribute('content') || '';
+            }
+
+            let price = '';
+            const priceEl = doc.querySelector('.a-price .a-offscreen, #priceblock_ourprice, .a-price-whole');
+            if (priceEl) {
+                price = priceEl.textContent.trim();
+            }
+
+            let category = '';
+            const breadcrumbs = doc.querySelectorAll('#wayfinding-breadcrumbs_feature_div a');
+            if (breadcrumbs.length > 0) {
+                category = breadcrumbs[breadcrumbs.length - 1].textContent.trim();
+            }
+
+            if (!title) {
+                return generateFallbackData(asin, url);
+            }
+
+            return {
+                name: title,
+                description: description || 'Produto disponível na Amazon.',
+                image: image || '',
+                price: price || '',
+                originalPrice: '',
+                category: category || '',
+                link: url,
+                badge: '',
+                asin: asin
+            };
+        }
+
+        function generateFallbackData(asin, url) {
+            const imageUrl = `https://images-na.ssl-images-amazon.com/images/P/${asin}.jpg`;
+            return {
+                name: `Produto Amazon (ASIN: ${asin})`,
+                description: 'Produto disponível na Amazon. Clique para ver mais detalhes.',
+                image: imageUrl,
+                price: '',
+                originalPrice: '',
+                category: '',
+                link: url,
+                badge: '',
+                asin: asin
+            };
+        }
+
+        // ==================== QUICK ADD (MULTI-URL) ====================
+        function parseUrls(text) {
+            const urls = text
+                .split(/[;\n]+/)
+                .map(u => u.trim())
+                .filter(u => u.length > 0 && u.includes('amazon'));
+            return [...new Set(urls)];
+        }
+
+        async function handleQuickAdd() {
+            const text = quickAddTextarea.value.trim();
+            if (!text) {
+                showToast('⚠️ Cole pelo menos um link de produto Amazon', true);
+                return;
+            }
+
+            const urls = parseUrls(text);
+            if (urls.length === 0) {
+                showToast('⚠️ Nenhum link válido da Amazon encontrado', true);
+                return;
+            }
+
+            quickAddBtn.disabled = true;
+            quickAddBtn.innerHTML = '<span class="spinner"></span>Buscando ' + urls.length + ' produto(s)...';
+            previewCardsContainer.innerHTML = '';
+            batchActions.classList.remove('visible');
+            pendingProducts = [];
+
+            urls.forEach((url, index) => {
+                const cardId = 'preview-' + index;
+                const cardHtml = `
+                    <div class="preview-card visible" id="${cardId}">
+                        <h4>🔄 Buscando produto ${index + 1}/${urls.length}...</h4>
+                        <div class="preview-content">
+                            <div class="preview-image" style="display:flex;align-items:center;justify-content:center;font-size:2rem;opacity:0.5;">⏳</div>
+                            <div class="preview-details">
+                                <h5>Carregando dados...</h5>
+                                <p>${escapeHtml(url)}</p>
+                            </div>
+                        </div>
+                        <span class="preview-status loading">⏳ Processando...</span>
+                    </div>
+                `;
+                previewCardsContainer.insertAdjacentHTML('beforeend', cardHtml);
+            });
+
+            for (let i = 0; i < urls.length; i++) {
+                const url = urls[i];
+                const cardId = 'preview-' + i;
+                const cardEl = document.getElementById(cardId);
+
+                try {
+                    const productData = await fetchProductData(url);
+                    pendingProducts.push({ ...productData, status: 'pending', index: i });
+                    updatePreviewCard(cardEl, productData, i);
+                } catch (error) {
+                    pendingProducts.push({
+                        name: 'Erro ao buscar produto',
+                        description: error.message,
+                        image: '',
+                        price: '',
+                        originalPrice: '',
+                        category: '',
+                        link: url,
+                        badge: '',
+                        status: 'error',
+                        index: i
+                    });
+                    updatePreviewCardError(cardEl, error.message, i);
+                }
+            }
+
+            batchActions.classList.add('visible');
+            quickAddBtn.disabled = false;
+            quickAddBtn.innerHTML = '🔍 Buscar Todos os Produtos';
+        }
+
+        function updatePreviewCard(cardEl, productData, index) {
+            const fallbackSvg = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80"><rect width="80" height="80" fill="#f0f0f0"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#999" font-size="24">📦</text></svg>');
+            const imgSrc = productData.image || fallbackSvg;
+
+            cardEl.innerHTML = `
+                <h4>✅ Produto ${index + 1} encontrado</h4>
+                <div class="preview-content">
+                    <img class="preview-image" src="${escapeHtml(imgSrc)}" alt="${escapeHtml(productData.name)}" onerror="this.src='${fallbackSvg}'">
+                    <div class="preview-details">
+                        <h5>${escapeHtml(productData.name)}</h5>
+                        <p>${escapeHtml(productData.description)}</p>
+                        ${productData.price ? `<div class="preview-price">${escapeHtml(formatPrice(productData.price))}</div>` : ''}
+                    </div>
+                </div>
+                <div class="preview-actions">
+                    <button class="preview-btn confirm" onclick="confirmSingleProduct(${index})">💾 Salvar</button>
+                    <button class="preview-btn skip" onclick="skipSingleProduct(${index})">✕ Pular</button>
+                </div>
+            `;
+        }
+
+        function updatePreviewCardError(cardEl, errorMsg, index) {
+            cardEl.innerHTML = `
+                <h4>❌ Erro no produto ${index + 1}</h4>
+                <div class="preview-content">
+                    <div class="preview-image" style="display:flex;align-items:center;justify-content:center;font-size:2rem;opacity:0.5;">❌</div>
+                    <div class="preview-details">
+                        <h5>Não foi possível buscar este produto</h5>
+                        <p>${escapeHtml(errorMsg)}</p>
+                    </div>
+                </div>
+                <span class="preview-status skipped">❌ Erro</span>
+            `;
+        }
+
+        function addPendingProductLocally(index) {
+            const product = pendingProducts[index];
+            if (!product || product.status !== 'pending') return false;
+
+            const newProduct = {
+                id: Date.now() + index,
+                name: product.name,
+                description: product.description,
+                image: product.image,
+                price: product.price,
+                originalPrice: product.originalPrice,
+                category: product.category,
+                link: product.link,
+                badge: product.badge
+            };
+
+            products.push(newProduct);
+            product.status = 'saved';
+
+            const cardEl = document.getElementById('preview-' + index);
+            if (cardEl) {
+                const actionsEl = cardEl.querySelector('.preview-actions');
+                if (actionsEl) {
+                    actionsEl.innerHTML = '<span class="preview-status saved">✅ Salvo!</span>';
+                }
+            }
+            return true;
+        }
+
+        function confirmSingleProduct(index) {
+            if (!addPendingProductLocally(index)) return;
+            const product = pendingProducts[index];
+            renderProducts();
+            renderFilters();
+            saveProducts(`Adiciona produto: ${product.name.substring(0, 60)}`);
+            checkAllProcessed();
+        }
+
+        function skipSingleProduct(index) {
+            const product = pendingProducts[index];
+            if (!product) return;
+            product.status = 'skipped';
+
+            const cardEl = document.getElementById('preview-' + index);
+            if (cardEl) {
+                const actionsEl = cardEl.querySelector('.preview-actions');
+                if (actionsEl) {
+                    actionsEl.innerHTML = '<span class="preview-status skipped">✕ Pulado</span>';
+                }
+            }
+
+            checkAllProcessed();
+        }
+
+        function saveAllProducts() {
+            let savedCount = 0;
+            pendingProducts.forEach((product, index) => {
+                if (addPendingProductLocally(index)) {
+                    savedCount++;
+                }
+            });
+            if (savedCount > 0) {
+                renderProducts();
+                renderFilters();
+                saveProducts(`Adiciona ${savedCount} produto(s) via painel admin`);
+                checkAllProcessed();
+            }
+        }
+
+        function skipAllProducts() {
+            pendingProducts.forEach((product, index) => {
+                if (product.status === 'pending') {
+                    skipSingleProduct(index);
+                }
+            });
+            showToast('✕ Todos os produtos foram descartados.');
+        }
+
+        function checkAllProcessed() {
+            const allProcessed = pendingProducts.every(p => p.status === 'saved' || p.status === 'skipped' || p.status === 'error');
+            if (allProcessed) {
+                const savedCount = pendingProducts.filter(p => p.status === 'saved').length;
+                if (savedCount > 0) {
+                    setTimeout(() => {
+                        quickAddTextarea.value = '';
+                        previewCardsContainer.innerHTML = '';
+                        batchActions.classList.remove('visible');
+                        pendingProducts = [];
+                    }, 2000);
+                }
+            }
+        }
+
+        // ==================== RENDER ====================
+        function renderProducts() {
+            let filtered = [...products];
+
+            if (currentFilter !== 'all') {
+                filtered = filtered.filter(p => p.category === currentFilter);
+            }
+
+            if (searchQuery) {
+                const q = searchQuery.toLowerCase();
+                filtered = filtered.filter(p =>
+                    p.name.toLowerCase().includes(q) ||
+                    (p.description && p.description.toLowerCase().includes(q)) ||
+                    (p.category && p.category.toLowerCase().includes(q))
+                );
+            }
+
+            let html = '';
+
+            if (filtered.length === 0 && !adminMode) {
+                html += `
+                    <div class="empty-state">
+                        <div class="icon">📦</div>
+                        <h3>Nenhum produto encontrado</h3>
+                        <p>Tente buscar por outro termo.</p>
+                    </div>
+                `;
+            }
+
+            filtered.forEach(product => {
+                const discount = calculateDiscount(product.price, product.originalPrice);
+                const hasImage = product.image && product.image.length > 0;
+
+                html += `
+                    <div class="product-card">
+                        ${product.badge ? `<span class="product-badge">${escapeHtml(product.badge)}</span>` : ''}
+                        <div class="card-actions ${adminMode ? 'visible' : ''}">
+                            <button class="card-action-btn delete-btn" onclick="deleteProduct(${product.id})" title="Excluir">🗑️</button>
+                        </div>
+                        <div class="product-image-wrapper">
+                            ${hasImage
+                                ? `<img class="product-image" src="${escapeHtml(product.image)}" alt="${escapeHtml(product.name)}" loading="lazy" onerror="this.parentElement.innerHTML='<div class=\\'product-image-placeholder\\'>📦</div>'">`
+                                : `<div class="product-image-placeholder">📦</div>`
+                            }
+                        </div>
+                        <div class="product-info">
+                            ${product.category ? `<span class="product-category">${escapeHtml(product.category)}</span>` : ''}
+                            <h3 class="product-title">${escapeHtml(product.name)}</h3>
+                            ${product.description ? `<p class="product-description">${escapeHtml(product.description)}</p>` : ''}
+                            <div class="product-price">
+                                ${product.price ? `<span class="price-current">${escapeHtml(formatPrice(product.price))}</span>` : ''}
+                                ${product.originalPrice ? `<span class="price-original">${escapeHtml(formatPrice(product.originalPrice))}</span>` : ''}
+                                ${discount ? `<span class="price-discount">-${discount}%</span>` : ''}
+                            </div>
+                            <a href="${escapeHtml(product.link)}" target="_blank" rel="nofollow noopener sponsored" class="product-btn">
+                                🛒 Ver na Amazon
+                            </a>
+                        </div>
+                    </div>
+                `;
+            });
+
+            productsGrid.innerHTML = html;
+        }
+
+        function renderFilters() {
+            const categories = [...new Set(products.map(p => p.category).filter(Boolean))];
+            let html = `<button class="filter-tag ${currentFilter === 'all' ? 'active' : ''}" data-filter="all">Todos</button>`;
+            categories.forEach(cat => {
+                html += `<button class="filter-tag ${currentFilter === cat ? 'active' : ''}" data-filter="${escapeHtml(cat)}">${escapeHtml(cat)}</button>`;
+            });
+            filterBar.innerHTML = html;
+
+            filterBar.querySelectorAll('.filter-tag').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    currentFilter = btn.dataset.filter;
+                    renderFilters();
+                    renderProducts();
+                });
+            });
+        }
+
+        // ==================== HELPERS ====================
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function formatPrice(val) {
+            if (!val) return '';
+            const trimmed = String(val).trim();
+            return trimmed.startsWith('R$') ? trimmed : `R$ ${trimmed}`;
+        }
+
+        function calculateDiscount(current, original) {
+            if (!current || !original) return null;
+            const c = parseFloat(current.replace(/[^0-9.,]/g, '').replace(',', '.'));
+            const o = parseFloat(original.replace(/[^0-9.,]/g, '').replace(',', '.'));
+            if (isNaN(c) || isNaN(o) || o <= c) return null;
+            return Math.round(((o - c) / o) * 100);
+        }
+
+        function showToast(message, isError = false, showUndo = false) {
+            if (undoTimeout) clearTimeout(undoTimeout);
+            
+            toastMsg.textContent = message;
+            toastIcon.textContent = isError ? '❌' : '✅';
+            toast.className = 'toast' + (isError ? ' error' : '');
+            undoBtn.style.display = showUndo ? 'inline' : 'none';
+            
+            setTimeout(() => toast.classList.add('show'), 10);
+            
+            if (!showUndo) {
+                setTimeout(() => toast.classList.remove('show'), 3500);
+            }
+        }
+
+        function hideToast() {
+            toast.classList.remove('show');
+        }
+
+        // ==================== DELETE (ONE-CLICK + GITHUB COMMIT) ====================
+        function deleteProduct(id) {
+            if (!isLoggedIn) {
+                showToast('⚠️ Autentique-se via GitHub para excluir produtos.', true);
+                return;
+            }
+
+            const index = products.findIndex(p => p.id === id);
+            if (index === -1) return;
+
+            const removed = products[index];
+            lastDeletedProduct = { product: removed, index: index };
+            products.splice(index, 1);
+            renderProducts();
+            renderFilters();
+
+            saveProducts(`Remove produto: ${removed.name.substring(0, 60)}`);
+            showToast('🗑️ Produto excluído e enviado ao GitHub!', false, true);
+
+            undoTimeout = setTimeout(() => {
+                hideToast();
+                lastDeletedProduct = null;
+            }, 5000);
+        }
+
+        function undoDelete() {
+            if (!lastDeletedProduct) return;
+            
+            const restored = lastDeletedProduct.product;
+            products.splice(lastDeletedProduct.index, 0, restored);
+            renderProducts();
+            renderFilters();
+            lastDeletedProduct = null;
+            hideToast();
+            saveProducts(`Restaura produto: ${restored.name.substring(0, 60)}`);
+            
+            if (undoTimeout) clearTimeout(undoTimeout);
+        }
+
+        // ==================== EXPORT/IMPORT ====================
+        function exportData() {
+            const data = JSON.stringify(products, null, 2);
+            const blob = new Blob([data], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'products.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('📤 products.json exportado!');
+        }
+
+        function importData(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (Array.isArray(data)) {
+                        products = data;
+                        renderProducts();
+                        renderFilters();
+                        saveProducts('Importa lista de produtos via painel admin');
+                    } else {
+                        showToast('❌ Formato inválido!', true);
+                    }
+                } catch (err) {
+                    showToast('❌ Erro ao importar arquivo!', true);
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // ==================== EVENTS ====================
+        function setupEventListeners() {
+            themeToggle.addEventListener('click', toggleTheme);
+
+            adminToggle.addEventListener('click', () => {
+                if (isLoggedIn) {
+                    deactivateAdminMode();
+                } else {
+                    showLoginModal();
+                }
+            });
+
+            loginSubmit.addEventListener('click', attemptGitHubLogin);
+            document.getElementById('loginModalClose').addEventListener('click', hideLoginModal);
+            loginModal.addEventListener('click', (e) => {
+                if (e.target === loginModal) hideLoginModal();
+            });
+            githubTokenInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    attemptGitHubLogin();
+                }
+            });
+
+            syncNowBtn.addEventListener('click', () => {
+                saveProducts('Sincronização manual de products.json');
+            });
+
+            document.getElementById('logoutBtn').addEventListener('click', deactivateAdminMode);
+
+            quickAddBtn.addEventListener('click', handleQuickAdd);
+            quickAddTextarea.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && e.ctrlKey) {
+                    e.preventDefault();
+                    handleQuickAdd();
+                }
+            });
+
+            document.getElementById('saveAllBtn').addEventListener('click', saveAllProducts);
+            document.getElementById('skipAllBtn').addEventListener('click', skipAllProducts);
+            undoBtn.addEventListener('click', undoDelete);
+
+            searchInput.addEventListener('input', (e) => {
+                searchQuery = e.target.value;
+                renderProducts();
+            });
+
+            document.getElementById('exportBtn').addEventListener('click', exportData);
+            document.getElementById('importBtn').addEventListener('click', () => {
+                document.getElementById('importFile').click();
+            });
+            document.getElementById('importFile').addEventListener('change', (e) => {
+                if (e.target.files[0]) {
+                    importData(e.target.files[0]);
+                    e.target.value = '';
+                }
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    hideLoginModal();
+                }
+            });
+        }
+
+        // ==================== START ====================
+        init();
+    </script>
+</body>
+</html>
