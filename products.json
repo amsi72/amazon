@@ -1,16 +1,5 @@
 [
   {
-    "id": 1795801257224,
-    "name": "Produto Amazon (ASIN: B07YNYMP5B)",
-    "description": "Produto disponível na Amazon. Clique para ver mais detalhes.",
-    "image": "https://images-na.ssl-images-amazon.com/images/P/B07YNYMP5B.jpg",
-    "price": "",
-    "originalPrice": "",
-    "category": "",
-    "link": "https://www.amazon.com.br/dp/B07YNYMP5B?lv=shuf&social_share=cm_sw_r_cso_wa_apin_dp_3Y98TJVRDXE19016WZY2&channelId=704&plpRedirect=mhFallback&linkCode=ll2&tag=amsi01-20&linkId=9d8b9bcac9d43ee6d74230aa62695d40&ref_=as_li_ss_tl",
-    "badge": ""
-  },
-  {
     "id": 1795801657228,
     "name": "Produto Amazon (ASIN: B005HQNCLG)",
     "description": "Produto disponível na Amazon. Clique para ver mais detalhes.",
