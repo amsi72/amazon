@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🛒 Melhores Ofertas Amazon | Produtos Recomendados</title>
+    <meta name="description" content="Descubra os melhores produtos selecionados na Amazon com ofertas exclusivas. Confira nossas recomendações!">
+    <meta name="keywords" content="amazon, ofertas, produtos, recomendações, afiliados, descontos">
+    <meta property="og:title" content="Melhores Ofertas Amazon">
+    <meta property="og:description" content="Produtos selecionados com as melhores ofertas da Amazon">
+    <meta property="og:type" content="website">
+    <style>
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --bg-card: #ffffff;
+            --text-primary: #1a1a2e;
+            --text-secondary: #555555;
+            --text-muted: #888888;
+            --border-color: #e8e8e8;
+            --accent: #ff9900;
+            --accent-hover: #e88b00;
+            --accent-light: #fff3e0;
+            --shadow: 0 2px 12px rgba(0,0,0,0.08);
+            --shadow-hover: 0 8px 30px rgba(0,0,0,0.12);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --header-bg: rgba(255,255,255,0.95);
+            --badge-bg: #ff4444;
+            --input-bg: #f5f5f5;
+            --overlay-bg: rgba(0,0,0,0.5);
+            --success: #4caf50;
+            --danger: #f44336;
+            --tag-bg: #e3f2fd;
+            --tag-text: #1565c0;
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0f0f1a;
+            --bg-secondary: #1a1a2e;
+            --bg-card: #1e1e32;
+            --text-primary: #f0f0f0;
+            --text-secondary: #b0b0b0;
+            --text-muted: #777777;
+            --border-color: #2a2a40;
+            --accent: #ff9900;
+            --accent-hover: #ffad33;
+            --accent-light: #2a2000;
+            --shadow: 0 2px 12px rgba(0,0,0,0.3);
+            --shadow-hover: 0 8px 30px rgba(0,0,0,0.5);
+            --header-bg: rgba(15,15,26,0.95);
+            --input-bg: #16162a;
+            --overlay-bg: rgba(0,0,0,0.7);
+            --tag-bg: #1a237e;
+            --tag-text: #90caf9;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            transition: background-color var(--transition), color var(--transition);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: var(--header-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 16px 24px;
+            transition: all var(--transition);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            font-size: 1.8rem;
+        }
+
+        .logo span {
+            color: var(--accent);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* Theme Toggle */
+        .theme-toggle {
+            position: relative;
+            width: 56px;
+            height: 30px;
+            border-radius: 15px;
+            background: var(--bg-secondary);
+            border: 2px solid var(--border-color);
+            cursor: pointer;
+            transition: all var(--transition);
+            display: flex;
+            align-items: center;
+            padding: 0 4px;
+        }
+
+        .theme-toggle::before {
+            content: '☀️';
+            position: absolute;
+            left: 6px;
+            font-size: 14px;
+        }
+
+        .theme-toggle::after {
+            content: '🌙';
+            position: absolute;
+            right: 6px;
+            font-size: 14px;
+        }
+
+        .theme-toggle .toggle-ball {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--accent);
+            transition: transform var(--transition);
+            position: relative;
+            z-index: 1;
+        }
+
+        [data-theme="dark"] .theme-toggle .toggle-ball {
+            transform: translateX(26px);
+        }
+
+        /* Admin Button */
+        .admin-btn {
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: var(--radius-sm);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .admin-btn:hover {
+            background: var(--accent-hover);
+            transform: translateY(-1px);
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, var(--accent-light), var(--bg-secondary));
+            padding: 60px 24px;
+            text-align: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .hero h1 {
+            font-size: clamp(1.8rem, 4vw, 2.8rem);
+            font-weight: 800;
+            margin-bottom: 12px;
+            color: var(--text-primary);
+        }
+
+        .hero p {
+            font-size: clamp(1rem, 2vw, 1.2rem);
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Filter Bar */
+        .filter-bar {
+            max-width: 1200px;
+            margin: 24px auto;
+            padding: 0 24px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-tag {
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition);
+        }
+
+        .filter-tag:hover,
+        .filter-tag.active {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+        }
+
+        /* Products Grid */
+        .products-section {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 24px;
+        }
+
+        /* Product Card */
+        .product-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            overflow: hidden;
+            transition: all var(--transition);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .product-badge {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: var(--badge-bg);
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            z-index: 2;
+        }
+
+        .product-image {
+            width: 100%;
+            height: 220px;
+            object-fit: contain;
+            padding: 20px;
+            background: var(--bg-secondary);
+            transition: all var(--transition);
+        }
+
+        .product-card:hover .product-image {
+            transform: scale(1.03);
+        }
+
+        .product-info {
+            padding: 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-category {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--accent);
+            margin-bottom: 6px;
+        }
+
+        .product-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .product-description {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            flex: 1;
+        }
+
+        .product-rating {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .stars {
+            color: #ffc107;
+            font-size: 0.9rem;
+        }
+
+        .rating-count {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .product-price {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .price-current {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        .price-original {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            text-decoration: line-through;
+        }
+
+        .price-discount {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--success);
+            background: rgba(76, 175, 80, 0.1);
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+
+        .product-btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background: var(--accent);
+            color: #fff;
+            text-align: center;
+            text-decoration: none;
+            border-radius: var(--radius-sm);
+            font-weight: 700;
+            font-size: 0.9rem;
+            transition: all var(--transition);
+            border: none;
+            cursor: pointer;
+        }
+
+        .product-btn:hover {
+            background: var(--accent-hover);
+            transform: translateY(-1px);
+        }
+
+        /* Card Actions (Admin) */
+        .card-actions {
+            display: none;
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            gap: 6px;
+            z-index: 3;
+        }
+
+        .card-actions.visible {
+            display: flex;
+        }
+
+        .card-action-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all var(--transition);
+            background: var(--bg-card);
+            box-shadow: var(--shadow);
+        }
+
+        .card-action-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .card-action-btn.edit { color: var(--accent); }
+        .card-action-btn.delete { color: var(--danger); }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--overlay-bg);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            width: 100%;
+            max-width: 550px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 32px;
+            position: relative;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: none;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition);
+        }
+
+        .modal-close:hover {
+            background: var(--danger);
+            color: #fff;
+        }
+
+        .modal h2 {
+            font-size: 1.4rem;
+            margin-bottom: 24px;
+            color: var(--text-primary);
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            background: var(--input-bg);
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            transition: all var(--transition);
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(255, 153, 0, 0.1);
+        }
+
+        .form-group textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .form-submit {
+            width: 100%;
+            padding: 14px;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all var(--transition);
+            margin-top: 8px;
+        }
+
+        .form-submit:hover {
+            background: var(--accent-hover);
+        }
+
+        /* Add Product Card */
+        .add-product-card {
+            background: var(--bg-card);
+            border: 2px dashed var(--border-color);
+            border-radius: var(--radius);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 400px;
+            cursor: pointer;
+            transition: all var(--transition);
+        }
+
+        .add-product-card.visible {
+            display: flex;
+        }
+
+        .add-product-card:hover {
+            border-color: var(--accent);
+            background: var(--accent-light);
+        }
+
+        .add-product-card .icon {
+            font-size: 3rem;
+            margin-bottom: 12px;
+        }
+
+        .add-product-card p {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-left: 4px solid var(--success);
+            padding: 16px 24px;
+            border-radius: var(--radius-sm);
+            box-shadow: var(--shadow-hover);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+            transform: translateX(120%);
+            transition: transform 0.3s ease;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 24px;
+            grid-column: 1 / -1;
+        }
+
+        .empty-state .icon {
+            font-size: 4rem;
+            margin-bottom: 16px;
+        }
+
+        .empty-state h3 {
+            font-size: 1.3rem;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .empty-state p {
+            color: var(--text-secondary);
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 40px 24px;
+            border-top: 1px solid var(--border-color);
+            margin-top: 60px;
+        }
+
+        .footer p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .footer a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        .footer .disclaimer {
+            margin-top: 12px;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-wrap: wrap;
+                gap: 12px;
+            }
+
+            .products-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+                gap: 16px;
+            }
+
+            .hero {
+                padding: 40px 20px;
+            }
+
+            .modal {
+                padding: 24px;
+                margin: 10px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-bar {
+                padding: 0 16px;
+            }
+
+            .products-section {
+                padding: 16px;
+            }
+
+            .admin-btn span.btn-text {
+                display: none;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .logo {
+                font-size: 1.1rem;
+            }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+
+        /* Search */
+        .search-bar {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+            margin-top: 24px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 14px 20px;
+            padding-left: 48px;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius);
+            background: var(--bg-card);
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: all var(--transition);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(255, 153, 0, 0.1);
+        }
+
+        .search-wrapper {
+            position: relative;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.1rem;
+            color: var(--text-muted);
+        }
+
+        /* Export/Import */
+        .data-actions {
+            display: none;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .data-actions.visible {
+            display: flex;
+            flex-wrap: wrap;
+        }
+
+        .data-btn {
+            padding: 8px 14px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition);
+        }
+
+        .data-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <a href="#" class="logo">
+                <span class="logo-icon">🛒</span>
+                <span>Ofertas</span>Top
+            </a>
+            <div class="header-actions">
+                <button class="admin-btn" id="adminToggle" title="Modo Administrador">
+                    ⚙️ <span class="btn-text">Admin</span>
+                </button>
+                <div class="theme-toggle" id="themeToggle" title="Alternar tema">
+                    <div class="toggle-ball"></div>
+                </div>
+            </div>
+        </div>
+        <div class="data-actions" id="dataActions">
+            <button class="data-btn" id="exportBtn">📤 Exportar Dados</button>
+            <button class="data-btn" id="importBtn">📥 Importar Dados</button>
+            <input type="file" id="importFile" accept=".json" style="display:none">
+        </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero">
+        <h1>🔥 As Melhores Ofertas da Amazon</h1>
+        <p>Produtos selecionados e recomendados com os melhores preços. Encontre tudo que você precisa!</p>
+    </section>
+
+    <!-- Search -->
+    <div class="search-bar">
+        <div class="search-wrapper">
+            <span class="search-icon">🔍</span>
+            <input type="text" class="search-input" id="searchInput" placeholder="Buscar produtos...">
+        </div>
+    </div>
+
+    <!-- Filter -->
+    <div class="filter-bar" id="filterBar">
+        <button class="filter-tag active" data-filter="all">Todos</button>
+    </div>
+
+    <!-- Products -->
+    <section class="products-section">
+        <div class="products-grid" id="productsGrid">
+            <!-- Products will be rendered here -->
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>© 2025 <strong>OfertasTop</strong> — Todos os direitos reservados</p>
+        <p class="disclaimer">
+            * Como Associado Amazon, ganhamos com compras qualificadas. Os preços e disponibilidade podem mudar a qualquer momento. 
+            Os preços exibidos estão sujeitos a alterações.
+        </p>
+    </footer>
+
+    <!-- Modal Add/Edit Product -->
+    <div class="modal-overlay" id="productModal">
+        <div class="modal">
+            <button class="modal-close" id="modalClose">✕</button>
+            <h2 id="modalTitle">➕ Adicionar Produto</h2>
+            <form id="productForm">
+                <input type="hidden" id="productId">
+                <div class="form-group">
+                    <label>📌 Nome do Produto *</label>
+                    <input type="text" id="productName" placeholder="Ex: Fone Bluetooth JBL" required>
+                </div>
+                <div class="form-group">
+                    <label>📝 Descrição</label>
+                    <textarea id="productDesc" placeholder="Breve descrição do produto..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>🖼️ URL da Imagem</label>
+                    <input type="url" id="productImage" placeholder="https://m.media-amazon.com/images/...">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>💰 Preço Atual (R$) *</label>
+                        <input type="text" id="productPrice" placeholder="199,90" required>
+                    </div>
+                    <div class="form-group">
+                        <label>💸 Preço Original (R$)</label>
+                        <input type="text" id="productOriginalPrice" placeholder="299,90">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>📂 Categoria</label>
+                        <input type="text" id="productCategory" placeholder="Eletrônicos">
+                    </div>
+                    <div class="form-group">
+                        <label>⭐ Avaliação (1-5)</label>
+                        <input type="number" id="productRating" min="1" max="5" step="0.1" placeholder="4.5">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>🔗 Link de Afiliado Amazon *</label>
+                    <input type="url" id="productLink" placeholder="https://www.amazon.com.br/dp/...?tag=seutag-20" required>
+                </div>
+                <div class="form-group">
+                    <label>🏷️ Badge (opcional)</label>
+                    <input type="text" id="productBadge" placeholder="Ex: -33%, MAIS VENDIDO, NOVO">
+                </div>
+                <button type="submit" class="form-submit">💾 Salvar Produto</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast">
+        <span>✅</span>
+        <span id="toastMsg">Salvo com sucesso!</span>
+    </div>
+
+    <script>
+        // ==================== STATE ====================
+        let products = [];
+        let adminMode = false;
+        let editingId = null;
+        let currentFilter = 'all';
+        let searchQuery = '';
+
+        // ==================== DOM ====================
+        const productsGrid = document.getElementById('productsGrid');
+        const productModal = document.getElementById('productModal');
+        const productForm = document.getElementById('productForm');
+        const modalTitle = document.getElementById('modalTitle');
+        const themeToggle = document.getElementById('themeToggle');
+        const adminToggle = document.getElementById('adminToggle');
+        const dataActions = document.getElementById('dataActions');
+        const searchInput = document.getElementById('searchInput');
+        const filterBar = document.getElementById('filterBar');
+        const toast = document.getElementById('toast');
+        const toastMsg = document.getElementById('toastMsg');
+
+        // ==================== INIT ====================
+        function init() {
+            loadProducts();
+            loadTheme();
+            renderProducts();
+            renderFilters();
+            setupEventListeners();
+        }
+
+        // ==================== STORAGE ====================
+        function loadProducts() {
+            const stored = localStorage.getItem('amazon_products');
+            if (stored) {
+                products = JSON.parse(stored);
+            } else {
+                // Sample products for demo
+                products = [
+                    {
+                        id: Date.now() + 1,
+                        name: 'Echo Dot (5ª Geração) com Alexa',
+                        description: 'Smart speaker com som premium e Alexa integrada. Controle sua casa inteligente com a voz.',
+                        image: 'https://m.media-amazon.com/images/I/71xoR4A6q-L._AC_SL1500_.jpg',
+                        price: '249,90',
+                        originalPrice: '399,90',
+                        category: 'Smart Home',
+                        rating: '4.7',
+                        link: 'https://www.amazon.com.br/dp/B09B8V1LZ3?tag=seutag-20',
+                        badge: '-38%'
+                    },
+                    {
+                        id: Date.now() + 2,
+                        name: 'Kindle 11ª Geração 16GB',
+                        description: 'O Kindle mais leve e compacto. Tela antirreflexo de 6 polegadas com resolução de 300 ppi.',
+                        image: 'https://m.media-amazon.com/images/I/71BbMCBxTaL._AC_SL1200_.jpg',
+                        price: '349,90',
+                        originalPrice: '499,90',
+                        category: 'E-readers',
+                        rating: '4.8',
+                        link: 'https://www.amazon.com.br/dp/B08N9F3Z5T?tag=seutag-20',
+                        badge: '-30%'
+                    },
+                    {
+                        id: Date.now() + 3,
+                        name: 'Fire TV Stick 4K com Alexa',
+                        description: 'Streaming em 4K Ultra HD com Dolby Vision. Controle por voz com Alexa.',
+                        image: 'https://m.media-amazon.com/images/I/51YcBSPb2mL._AC_SL1000_.jpg',
+                        price: '299,90',
+                        originalPrice: '449,90',
+                        category: 'Streaming',
+                        rating: '4.6',
+                        link: 'https://www.amazon.com.br/dp/B092D1JNSR?tag=seutag-20',
+                        badge: '-33%'
+                    }
+                ];
+                saveProducts();
+            }
+        }
+
+        function saveProducts() {
+            localStorage.setItem('amazon_products', JSON.stringify(products));
+        }
+
+        // ==================== THEME ====================
+        function loadTheme() {
+            const saved = localStorage.getItem('amazon_theme') || 'light';
+            document.documentElement.setAttribute('data-theme', saved);
+        }
+
+        function toggleTheme() {
+            const current = document.documentElement.getAttribute('data-theme');
+            const next = current === 'light' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', next);
+            localStorage.setItem('amazon_theme', next);
+        }
+
+        // ==================== RENDER ====================
+        function renderProducts() {
+            let filtered = [...products];
+
+            // Filter by category
+            if (currentFilter !== 'all') {
+                filtered = filtered.filter(p => p.category === currentFilter);
+            }
+
+            // Filter by search
+            if (searchQuery) {
+                const q = searchQuery.toLowerCase();
+                filtered = filtered.filter(p => 
+                    p.name.toLowerCase().includes(q) || 
+                    p.description.toLowerCase().includes(q) ||
+                    p.category.toLowerCase().includes(q)
+                );
+            }
+
+            let html = '';
+
+            // Add product card (admin mode)
+            if (adminMode) {
+                html += `
+                    <div class="add-product-card visible" onclick="openAddModal()">
+                        <div class="icon">➕</div>
+                        <p>Adicionar Produto</p>
+                    </div>
+                `;
+            }
+
+            if (filtered.length === 0 && !adminMode) {
+                html += `
+                    <div class="empty-state">
+                        <div class="icon">📦</div>
+                        <h3>Nenhum produto encontrado</h3>
+                        <p>Tente buscar por outro termo ou adicione novos produtos.</p>
+                    </div>
+                `;
+            }
+
+            filtered.forEach(product => {
+                const discount = calculateDiscount(product.price, product.originalPrice);
+                const stars = generateStars(product.rating);
+                
+                html += `
+                    <div class="product-card">
+                        ${product.badge ? `<span class="product-badge">${product.badge}</span>` : ''}
+                        <div class="card-actions ${adminMode ? 'visible' : ''}">
+                            <button class="card-action-btn edit" onclick="openEditModal(${product.id})" title="Editar">✏️</button>
+                            <button class="card-action-btn delete" onclick="deleteProduct(${product.id})" title="Excluir">🗑️</button>
+                        </div>
+                        <img class="product-image" src="${product.image || 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgdmlld0JveD0iMCAwIDIwMCAyMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3Qgd2lkdGg9IjIwMCIgaGVpZ2h0PSIyMDAiIGZpbGw9IiNlMGUwZTAiLz48dGV4dCB4PSI1MCUiIHk9IjUwJSIgZG9taW5hbnQtYmFzZWxpbmU9Im1pZGRsZSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk5OSIgZm9udC1zaXplPSI0MCI+8J+TtTwvdGV4dD48L3N2Zz4='}" alt="${product.name}" loading="lazy" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgdmlld0JveD0iMCAwIDIwMCAyMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3Qgd2lkdGg9IjIwMCIgaGVpZ2h0PSIyMDAiIGZpbGw9IiNlMGUwZTAiLz48dGV4dCB4PSI1MCUiIHk9IjUwJSIgZG9taW5hbnQtYmFzZWxpbmU9Im1pZGRsZSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk5OSIgZm9udC1zaXplPSI0MCI+8J+TtTwvdGV4dD48L3N2Zz4='">
+                        <div class="product-info">
+                            ${product.category ? `<span class="product-category">${product.category}</span>` : ''}
+                            <h3 class="product-title">${product.name}</h3>
+                            ${product.description ? `<p class="product-description">${product.description}</p>` : ''}
+                            ${product.rating ? `
+                                <div class="product-rating">
+                                    <span class="stars">${stars}</span>
+                                    <span class="rating-count">(${product.rating})</span>
+                                </div>
+                            ` : ''}
+                            <div class="product-price">
+                                <span class="price-current">R$ ${product.price}</span>
+                                ${product.originalPrice ? `<span class="price-original">R$ ${product.originalPrice}</span>` : ''}
+                                ${discount ? `<span class="price-discount">-${discount}%</span>` : ''}
+                            </div>
+                            <a href="${product.link}" target="_blank" rel="nofollow noopener sponsored" class="product-btn">
+                                🛒 Ver na Amazon
+                            </a>
+                        </div>
+                    </div>
+                `;
+            });
+
+            productsGrid.innerHTML = html;
+        }
+
+        function renderFilters() {
+            const categories = [...new Set(products.map(p => p.category).filter(Boolean))];
+            let html = `<button class="filter-tag ${currentFilter === 'all' ? 'active' : ''}" data-filter="all">Todos</button>`;
+            categories.forEach(cat => {
+                html += `<button class="filter-tag ${currentFilter === cat ? 'active' : ''}" data-filter="${cat}">${cat}</button>`;
+            });
+            filterBar.innerHTML = html;
+
+            // Re-attach filter events
+            filterBar.querySelectorAll('.filter-tag').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    currentFilter = btn.dataset.filter;
+                    renderFilters();
+                    renderProducts();
+                });
+            });
+        }
+
+        // ==================== HELPERS ====================
+        function calculateDiscount(current, original) {
+            if (!current || !original) return null;
+            const c = parseFloat(current.replace(',', '.'));
+            const o = parseFloat(original.replace(',', '.'));
+            if (isNaN(c) || isNaN(o) || o <= c) return null;
+            return Math.round(((o - c) / o) * 100);
+        }
+
+        function generateStars(rating) {
+            if (!rating) return '';
+            const r = parseFloat(rating);
+            let stars = '';
+            for (let i = 1; i <= 5; i++) {
+                if (i <= Math.floor(r)) stars += '★';
+                else if (i - 0.5 <= r) stars += '★';
+                else stars += '☆';
+            }
+            return stars;
+        }
+
+        function showToast(message) {
+            toastMsg.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // ==================== MODAL ====================
+        function openAddModal() {
+            editingId = null;
+            modalTitle.textContent = '➕ Adicionar Produto';
+            productForm.reset();
+            document.getElementById('productId').value = '';
+            productModal.classList.add('active');
+        }
+
+        function openEditModal(id) {
+            const product = products.find(p => p.id === id);
+            if (!product) return;
+
+            editingId = id;
+            modalTitle.textContent = '✏️ Editar Produto';
+            document.getElementById('productId').value = id;
+            document.getElementById('productName').value = product.name || '';
+            document.getElementById('productDesc').value = product.description || '';
+            document.getElementById('productImage').value = product.image || '';
+            document.getElementById('productPrice').value = product.price || '';
+            document.getElementById('productOriginalPrice').value = product.originalPrice || '';
+            document.getElementById('productCategory').value = product.category || '';
+            document.getElementById('productRating').value = product.rating || '';
+            document.getElementById('productLink').value = product.link || '';
+            document.getElementById('productBadge').value = product.badge || '';
+            productModal.classList.add('active');
+        }
+
+        function closeModal() {
+            productModal.classList.remove('active');
+            editingId = null;
+        }
+
+        // ==================== CRUD ====================
+        function handleFormSubmit(e) {
+            e.preventDefault();
+
+            const productData = {
+                name: document.getElementById('productName').value.trim(),
+                description: document.getElementById('productDesc').value.trim(),
+                image: document.getElementById('productImage').value.trim(),
+                price: document.getElementById('productPrice').value.trim(),
+                originalPrice: document.getElementById('productOriginalPrice').value.trim(),
+                category: document.getElementById('productCategory').value.trim(),
+                rating: document.getElementById('productRating').value.trim(),
+                link: document.getElementById('productLink').value.trim(),
+                badge: document.getElementById('productBadge').value.trim()
+            };
+
+            if (editingId) {
+                // Edit
+                const index = products.findIndex(p => p.id === editingId);
+                if (index !== -1) {
+                    products[index] = { ...products[index], ...productData };
+                }
+                showToast('✅ Produto atualizado!');
+            } else {
+                // Add
+                productData.id = Date.now();
+                products.push(productData);
+                showToast('✅ Produto adicionado!');
+            }
+
+            saveProducts();
+            renderProducts();
+            renderFilters();
+            closeModal();
+        }
+
+        function deleteProduct(id) {
+            if (!confirm('Tem certeza que deseja excluir este produto?')) return;
+            products = products.filter(p => p.id !== id);
+            saveProducts();
+            renderProducts();
+            renderFilters();
+            showToast('🗑️ Produto excluído!');
+        }
+
+        // ==================== EXPORT/IMPORT ====================
+        function exportData() {
+            const data = JSON.stringify(products, null, 2);
+            const blob = new Blob([data], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'amazon-products.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('📤 Dados exportados!');
+        }
+
+        function importData(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (Array.isArray(data)) {
+                        products = data;
+                        saveProducts();
+                        renderProducts();
+                        renderFilters();
+                        showToast('📥 Dados importados com sucesso!');
+                    } else {
+                        showToast('❌ Formato inválido!');
+                    }
+                } catch (err) {
+                    showToast('❌ Erro ao importar arquivo!');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // ==================== EVENTS ====================
+        function setupEventListeners() {
+            // Theme toggle
+            themeToggle.addEventListener('click', toggleTheme);
+
+            // Admin toggle
+            adminToggle.addEventListener('click', () => {
+                adminMode = !adminMode;
+                adminToggle.style.background = adminMode ? 'var(--danger)' : 'var(--accent)';
+                dataActions.classList.toggle('visible', adminMode);
+                renderProducts();
+                showToast(adminMode ? '🔓 Modo Admin ativado' : '🔒 Modo Admin desativado');
+            });
+
+            // Modal
+            document.getElementById('modalClose').addEventListener('click', closeModal);
+            productModal.addEventListener('click', (e) => {
+                if (e.target === productModal) closeModal();
+            });
+
+            // Form submit
+            productForm.addEventListener('submit', handleFormSubmit);
+
+            // Search
+            searchInput.addEventListener('input', (e) => {
+                searchQuery = e.target.value;
+                renderProducts();
+            });
+
+            // Export/Import
+            document.getElementById('exportBtn').addEventListener('click', exportData);
+            document.getElementById('importBtn').addEventListener('click', () => {
+                document.getElementById('importFile').click();
+            });
+            document.getElementById('importFile').addEventListener('change', (e) => {
+                if (e.target.files[0]) {
+                    importData(e.target.files[0]);
+                    e.target.value = '';
+                }
+            });
+
+            // Keyboard shortcuts
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') closeModal();
+            });
+        }
+
+        // ==================== START ====================
+        init();
+    </script>
+</body>
+</html>
