@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<!--
+  index.html — OfertasTop · Melhores Ofertas Amazon
+  Correções aplicadas (sem alterar botões, fluxos de links, login GitHub ou token):
+  • Base64 UTF-8 correto no PUT do GitHub + retry automático de SHA (409/422)
+  • Sanitização de HTML/URLs (XSS), fallback de imagens, parsing de preço pt-BR
+  • Leitura de products.json com fallback (API → arquivo local → raw → cache → catálogo embutido)
+  • Layout mobile: header fixo em 2 linhas com faixa rolável, modais em bottom-sheet,
+    grids fluidos (2 colunas no celular), inputs 16px (sem zoom no iOS), safe-area,
+    scrollbars temáticas, alvos de toque ≥ 44px, âncoras compensando o header.
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f17">
+<meta name="description" content="OfertasTop — produtos Amazon selecionados com os melhores preços. Gerencie o catálogo em products.json direto do GitHub.">
+<title>🛒 Melhores Ofertas Amazon | Produtos Recomendados</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🛒%3C/text%3E%3C/svg%3E">
+<style>
+/* ============ TOKENS / RESET ============ */
+:root{
+  --bg:#0b0f17; --bg2:#0f1522;
+  --surface:#141b2b; --surface2:#1a2336; --inset:#0d1424;
+  --line:#26314a; --line2:#2c3a5c;
+  --ink:#f4f7ff; --muted:#9aa7c4; --faint:#6b7794;
+  --amazon:#ff9900; --amazon2:#ffb84d; --flame:#ff5f1f;
+  --red:#ff3b5c; --green:#22c55e; --green2:#34d399;
+  --blue:#3b82f6; --cyan:#06b6d4; --magenta:#e14eca; --violet:#7c3aed;
+  --amber:#f59e0b;
+  --r:16px; --r-sm:11px;
+  --header-h:64px;
+  --shadow:0 14px 40px rgba(3,6,12,.55);
+  --glow:0 8px 28px rgba(255,153,0,.16);
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Inter","Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scrollbar-gutter:stable;-webkit-text-size-adjust:100%}
+html.modal-open{overflow:hidden}
+body{
+  font-family:var(--font);background:var(--bg);color:var(--ink);
+  min-height:100dvh;line-height:1.5;overflow-x:clip;
+  -webkit-font-smoothing:antialiased;
+}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+input,textarea,select{font:inherit;color:inherit}
+code{font-family:var(--mono);font-size:.86em;background:var(--inset);border:1px solid var(--line);border-radius:6px;padding:.1em .4em;color:var(--amazon2)}
+::selection{background:rgba(255,153,0,.35);color:#fff}
+:focus-visible{outline:2px solid var(--amazon);outline-offset:2px;border-radius:6px}
+[hidden]{display:none!important}
+
+/* ============ SCROLLBARS TEMÁTICAS ============ */
+*{scrollbar-width:thin;scrollbar-color:rgba(255,153,0,.55) #101625}
+::-webkit-scrollbar{width:10px;height:8px}
+::-webkit-scrollbar-track{background:#0d1322;border-radius:99px}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--amazon2),var(--flame));border-radius:99px;border:2px solid #0d1322}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#ffd28a,var(--amazon))}
+.header-strip::-webkit-scrollbar{height:5px}
+.modal-body::-webkit-scrollbar{width:8px}
+
+/* ============ FUNDO (aurora + grain) ============ */
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:
+  radial-gradient(1200px 600px at 50% -10%,#131b30 0%,transparent 60%),var(--bg)}
+.blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.5;will-change:transform}
+.b1{width:520px;height:520px;top:-160px;left:-140px;background:radial-gradient(circle,rgba(255,153,0,.34),transparent 65%);animation:drift1 26s ease-in-out infinite alternate}
+.b2{width:460px;height:460px;top:16%;right:-160px;background:radial-gradient(circle,rgba(59,130,246,.26),transparent 65%);animation:drift2 32s ease-in-out infinite alternate}
+.b3{width:540px;height:540px;bottom:-220px;left:28%;background:radial-gradient(circle,rgba(225,78,202,.16),transparent 65%);animation:drift1 38s ease-in-out infinite alternate-reverse}
+@keyframes drift1{from{transform:translate(0,0) scale(1)}to{transform:translate(60px,40px) scale(1.12)}}
+@keyframes drift2{from{transform:translate(0,0) scale(1.05)}to{transform:translate(-50px,60px) scale(.95)}}
+.grain{position:absolute;inset:0;opacity:.05;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E")}
+
+.container{width:min(1180px,100% - 40px);margin-inline:auto}
+
+/* ============ BOTÕES ============ */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:.5em;
+  padding:.6rem 1rem;min-height:42px;border-radius:12px;
+  border:1px solid var(--line2);background:linear-gradient(180deg,#1c2540,#151d30);
+  color:var(--ink);font-weight:600;font-size:.88rem;white-space:nowrap;
+  transition:transform .15s ease,box-shadow .2s ease,border-color .2s ease,filter .2s ease;
+}
+.btn:hover{transform:translateY(-1px);border-color:rgba(255,153,0,.55);box-shadow:var(--glow)}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn[disabled]{opacity:.5;pointer-events:none}
+.btn-primary{background:linear-gradient(135deg,#ffc46b,var(--amazon) 45%,#ff6a00);border-color:#ff990088;color:#241300;text-shadow:0 1px 0 rgba(255,255,255,.25);box-shadow:0 6px 20px rgba(255,140,0,.28)}
+.btn-primary:hover{filter:brightness(1.07);box-shadow:0 10px 28px rgba(255,140,0,.4)}
+.btn-success{background:linear-gradient(135deg,var(--green2),#16a34a);border-color:#22c55e88;color:#04160b;box-shadow:0 6px 20px rgba(34,197,94,.25)}
+.btn-success:hover{filter:brightness(1.07)}
+.btn-ghost{background:rgba(255,255,255,.03)}
+.btn-danger-ghost{background:rgba(255,59,92,.08);border-color:rgba(255,59,92,.4);color:#ff9fb1}
+.btn-danger-ghost:hover{border-color:var(--red);box-shadow:0 8px 24px rgba(255,59,92,.2)}
+.btn-outline{background:rgba(255,153,0,.07);border-color:rgba(255,153,0,.5);color:var(--amazon2)}
+.btn-block{width:100%}
+.btn.attention{animation:glowPulse 1.6s ease-in-out infinite}
+@keyframes glowPulse{0%,100%{box-shadow:0 6px 20px rgba(255,140,0,.28)}50%{box-shadow:0 6px 30px rgba(255,140,0,.65)}}
+.mini{display:inline-flex;align-items:center;justify-content:center;gap:.35em;padding:.42rem .65rem;min-height:34px;border-radius:9px;border:1px solid var(--line2);background:rgba(255,255,255,.03);font-size:.74rem;font-weight:600;color:var(--muted);transition:.18s}
+.mini:hover{color:var(--amazon2);border-color:rgba(255,153,0,.5)}
+.mini.danger:hover{color:#ff9fb1;border-color:rgba(255,59,92,.55)}
+
+/* ============ HEADER FIXO ============ */
+.site-header{
+  position:sticky;top:0;z-index:50;
+  background:rgba(11,15,23,.84);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+  padding-top:env(safe-area-inset-top);
+  transition:box-shadow .25s ease;
+}
+.site-header.scrolled{box-shadow:0 10px 30px rgba(3,6,12,.5)}
+.header-inner{display:flex;align-items:center;gap:12px;padding-block:10px;min-height:60px}
+.brand{order:0;display:grid;place-items:center;width:44px;height:44px;flex:none;font-size:1.45rem;border-radius:13px;
+  background:linear-gradient(135deg,rgba(255,153,0,.18),rgba(255,59,92,.12));border:1px solid rgba(255,153,0,.4);
+  box-shadow:inset 0 0 18px rgba(255,153,0,.12);transition:.2s}
+.brand:hover{transform:rotate(-6deg) scale(1.05);box-shadow:var(--glow)}
+.header-strip{display:contents}
+.nav-links{order:1;display:flex;gap:4px;flex:none}
+.nav-links a{position:relative;padding:.5rem .8rem;min-height:40px;display:inline-flex;align-items:center;font-weight:600;font-size:.9rem;color:var(--muted);border-radius:10px;transition:.18s}
+.nav-links a:hover{color:var(--ink);background:rgba(255,255,255,.04)}
+.nav-links a.active{color:var(--amazon2)}
+.nav-links a.active::after{content:"";position:absolute;left:.8rem;right:.8rem;bottom:4px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--amazon),var(--red))}
+.status-chip{order:2;margin-left:auto;display:inline-flex;align-items:center;gap:.4em;padding:.42rem .8rem;border-radius:999px;font-size:.78rem;font-weight:600;color:var(--muted);background:var(--surface);border:1px solid var(--line);white-space:nowrap;flex:none}
+.status-chip[data-kind="salvando"]{color:var(--amazon2);border-color:rgba(255,153,0,.5);animation:pulse 1.2s ease-in-out infinite}
+.status-chip[data-kind="erro"]{color:#ff9fb1;border-color:rgba(255,59,92,.5)}
+.status-chip[data-kind="dirty"]{color:var(--amber);border-color:rgba(245,158,11,.5)}
+.status-chip[data-kind="pronto"]{color:#8fe6b0;border-color:rgba(34,197,94,.35)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+.header-actions{order:3;display:flex;gap:8px;flex:none}
+.auth-btn{order:4;flex:none}
+body:not(.authed) .auth-btn{margin-left:auto}
+body:not(.authed) .admin-only{display:none!important}
+
+/* ============ HERO ============ */
+.hero{position:relative;text-align:center;padding:52px 0 30px;scroll-margin-top:calc(var(--header-h) + 16px)}
+.hero::before{content:"";position:absolute;inset:auto 0;top:-20px;height:220px;margin-inline:auto;width:min(680px,90%);
+  background:radial-gradient(closest-side,rgba(255,153,0,.16),transparent);pointer-events:none;filter:blur(10px)}
+.hero h1{font-size:clamp(1.65rem,4.6vw + .4rem,3.1rem);font-weight:900;letter-spacing:-.02em;line-height:1.12;text-wrap:balance;animation:fadeUp .7s .05s both}
+.hero h1 .flame{display:inline-block;animation:flicker 2.6s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes flicker{0%,100%{transform:rotate(-4deg) scale(1)}50%{transform:rotate(5deg) scale(1.08)}}
+.hero h1 .grad{background:linear-gradient(92deg,#ffd28a 0%,var(--amazon) 35%,var(--flame) 68%,var(--red) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+.hero p{margin:14px auto 0;max-width:620px;color:var(--muted);font-size:clamp(.95rem,1.4vw,1.08rem);animation:fadeUp .7s .18s both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+/* ============ SEÇÕES / REVEAL ============ */
+section{scroll-margin-top:calc(var(--header-h) + 16px)}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in{opacity:1;transform:none}
+
+/* ============ PAINEL ADMIN ============ */
+.admin-panel{position:relative;margin-top:10px;background:linear-gradient(180deg,var(--surface2),var(--surface));border:1px solid var(--line2);border-radius:var(--r);padding:22px;box-shadow:var(--shadow);overflow:hidden}
+.admin-panel::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--amazon),var(--flame),var(--red),var(--magenta))}
+.admin-panel h2{font-size:1.12rem;font-weight:800;color:var(--amazon2);letter-spacing:-.01em}
+.admin-panel>p{margin-top:6px;color:var(--muted);font-size:.88rem;max-width:760px}
+.links-input{width:100%;margin-top:14px;min-height:88px;resize:vertical;padding:.8rem .9rem;border-radius:var(--r-sm);border:1px solid var(--line2);background:var(--inset);color:var(--ink);font-family:var(--mono);font-size:16px;line-height:1.55;transition:border-color .2s,box-shadow .2s}
+.links-input::placeholder{color:var(--faint)}
+.links-input:focus{outline:none;border-color:var(--amazon);box-shadow:0 0 0 3px rgba(255,153,0,.18)}
+.admin-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.shake{animation:shake .4s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* fila de revisão */
+.pv-head{display:flex;align-items:center;gap:8px;margin-top:20px;padding-top:16px;border-top:1px dashed var(--line2);font-size:.82rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.pv-count{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:99px;background:rgba(255,153,0,.15);border:1px solid rgba(255,153,0,.4);color:var(--amazon2);font-size:.72rem}
+.preview-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px;margin-top:12px}
+.pv-card{position:relative;display:grid;grid-template-columns:76px 1fr;gap:12px;padding:12px;border-radius:var(--r-sm);border:1px solid var(--line2);background:var(--inset);animation:cardIn .4s both}
+.pv-card.loading .pv-thumb{animation:pulse 1.2s ease-in-out infinite}
+.pv-thumb{width:76px;height:76px;border-radius:10px;overflow:hidden;background:#fff;border:1px solid var(--line)}
+.pv-thumb img{width:100%;height:100%;object-fit:contain}
+.pv-fields{display:flex;flex-direction:column;gap:7px;min-width:0}
+.pv-fields input{width:100%;padding:.5rem .65rem;border-radius:8px;border:1px solid var(--line2);background:#0b1120;color:var(--ink);font-size:16px;transition:border-color .2s}
+.pv-fields input:focus{outline:none;border-color:var(--amazon)}
+.pv-fields .pv-img{font-size:16px;color:var(--muted)}
+.pv-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.7rem}
+.pv-asin{font-family:var(--mono);color:var(--faint);background:rgba(255,255,255,.04);border:1px solid var(--line);padding:2px 6px;border-radius:6px}
+.pv-price{color:var(--amazon2);font-weight:700}
+.pv-status{font-weight:600}
+.pv-status.loading{color:var(--muted)}
+.pv-status.ok{color:var(--green2)}
+.pv-status.warn{color:var(--amber)}
+.pv-x{position:absolute;top:7px;right:7px;width:30px;height:30px;display:grid;place-items:center;border-radius:8px;color:var(--faint);font-size:.85rem;transition:.18s}
+.pv-x:hover{color:#ff9fb1;background:rgba(255,59,92,.12)}
+
+/* ============ TOOLBAR / GRID ============ */
+.toolbar{display:flex;align-items:center;gap:12px;margin:26px 0 16px}
+.filter{display:inline-flex;align-items:center;gap:8px;padding:.15rem .4rem .15rem .8rem;border-radius:12px;border:1px solid var(--line2);background:var(--surface);min-height:44px}
+.filter>span{font-size:.95rem}
+.filter select{appearance:none;-webkit-appearance:none;border:0;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23ff9900' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right .6rem center;color:var(--ink);font-weight:600;font-size:16px;padding:.55rem 2rem .55rem .2rem;min-width:150px;cursor:pointer}
+.filter select:focus{outline:none}
+.filter:focus-within{border-color:var(--amazon);box-shadow:0 0 0 3px rgba(255,153,0,.15)}
+.filter select option{background:var(--surface);color:var(--ink)}
+.count{margin-left:auto;font-size:.8rem;color:var(--faint);font-weight:600;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,235px),1fr));gap:16px}
+.card{display:flex;flex-direction:column;background:linear-gradient(180deg,var(--surface2),var(--surface));border:1px solid var(--line);border-radius:var(--r);overflow:hidden;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease;animation:cardIn .5s both;animation-delay:calc(var(--i,0)*45ms)}
+@keyframes cardIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.card:hover,.card:focus-within{transform:translateY(-4px);border-color:rgba(255,153,0,.5);box-shadow:0 14px 36px rgba(255,153,0,.13)}
+.card .media{position:relative;display:block;aspect-ratio:1/1;background:#fff;overflow:hidden}
+.card .media img{width:100%;height:100%;object-fit:contain;padding:7%;transition:transform .35s ease}
+.card:hover .media img{transform:scale(1.05)}
+.badge{position:absolute;top:10px;left:10px;padding:4px 9px;border-radius:999px;font-size:.72rem;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--red),#ff6a00);box-shadow:0 4px 14px rgba(255,59,92,.4);letter-spacing:.02em}
+.card .body{display:flex;flex-direction:column;gap:8px;padding:14px;flex:1}
+.cat{align-self:flex-start;padding:2px 8px;border-radius:999px;border:1px solid;font-size:.64rem;font-weight:800;text-transform:uppercase;letter-spacing:.07em}
+.card .name{font-size:.95rem;font-weight:700;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .name a:hover{color:var(--amazon2)}
+.card .desc{font-size:.78rem;color:var(--muted);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.prices{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px;margin-top:auto}
+.prices .now{font-size:1.18rem;font-weight:900;color:var(--amazon2);letter-spacing:-.01em}
+.prices .old{font-size:.78rem;color:var(--faint);text-decoration:line-through}
+.buy{width:100%;margin-top:2px}
+.card-admin{display:flex;gap:6px}
+.card-admin .mini{flex:1}
+.empty{text-align:center;padding:56px 20px;border:1px dashed var(--line2);border-radius:var(--r);color:var(--muted)}
+.empty span{font-size:2.2rem;display:block;margin-bottom:10px}
+
+/* ============ FOOTER ============ */
+.site-footer{margin-top:60px;border-top:1px solid var(--line);padding:28px 0 calc(28px + env(safe-area-inset-bottom));text-align:center}
+.site-footer .disc{max-width:640px;margin:0 auto;font-size:.76rem;color:var(--faint);line-height:1.6}
+.site-footer .copy{margin-top:12px;font-size:.8rem;color:var(--muted);font-weight:600}
+.site-footer .copy b{color:var(--amazon2)}
+
+/* ============ MODAIS ============ */
+.overlay{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:20px;
+  background:rgba(5,8,14,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  opacity:0;transition:opacity .25s ease}
+.overlay.open{opacity:1}
+#authOverlay{z-index:90}
+.modal{width:min(560px,100%);max-height:min(86vh,780px);max-height:min(86dvh,780px);display:flex;flex-direction:column;
+  background:linear-gradient(180deg,#192238,#121a2c);border:1px solid var(--line2);border-radius:20px;box-shadow:0 30px 80px rgba(0,0,0,.6);
+  transform:translateY(22px) scale(.97);opacity:0;transition:transform .28s cubic-bezier(.2,.9,.3,1.1),opacity .25s ease}
+.overlay.open .modal{transform:none;opacity:1}
+.modal-head{display:flex;align-items:center;gap:12px;padding:18px 20px 14px;border-bottom:1px solid var(--line)}
+.modal-head h2{font-size:1.05rem;font-weight:800;flex:1;min-width:0}
+.modal-x{width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:10px;color:var(--muted);font-size:1rem;border:1px solid transparent;transition:.18s}
+.modal-x:hover{color:var(--ink);background:rgba(255,255,255,.06);border-color:var(--line2)}
+.modal-body{padding:18px 20px;overflow-y:auto;overscroll-behavior:contain;flex:1}
+.modal-body>p.sub{color:var(--muted);font-size:.86rem;margin-bottom:16px}
+.modal-foot{padding:14px 20px calc(16px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.repo-pill{display:flex;align-items:center;gap:9px;padding:10px 13px;border-radius:11px;background:var(--inset);border:1px solid var(--line2);font-size:.84rem;font-weight:600;color:var(--muted);margin-bottom:16px;transition:.2s;min-width:0}
+.repo-pill:hover{border-color:rgba(255,153,0,.5);color:var(--ink)}
+.repo-pill span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.repo-pill.loading{animation:pulse 1.2s ease-in-out infinite}
+.step-label{display:block;font-size:.8rem;font-weight:700;color:var(--muted);margin:16px 0 8px}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;min-width:0}
+.field label{font-size:.78rem;font-weight:700;color:var(--muted)}
+.field input,.field textarea{width:100%;padding:.68rem .8rem;border-radius:10px;border:1px solid var(--line2);background:var(--inset);color:var(--ink);font-size:16px;transition:border-color .2s,box-shadow .2s}
+.field textarea{resize:vertical;min-height:64px;line-height:1.5}
+.field input:focus,.field textarea:focus{outline:none;border-color:var(--amazon);box-shadow:0 0 0 3px rgba(255,153,0,.16)}
+.field input::placeholder,.field textarea::placeholder{color:var(--faint)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.form-err{margin-top:12px;padding:9px 12px;border-radius:9px;background:rgba(255,59,92,.1);border:1px solid rgba(255,59,92,.4);color:#ff9fb1;font-size:.8rem;font-weight:600}
+.hint{margin-top:14px;font-size:.72rem;color:var(--faint);text-align:center}
+#tokenInput{font-family:var(--mono);letter-spacing:.02em}
+
+/* ============ TOASTS ============ */
+.toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:130;display:flex;flex-direction:column;gap:8px;width:min(440px,calc(100% - 24px));pointer-events:none}
+.toast{pointer-events:auto;display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:13px;background:linear-gradient(180deg,#1a2740,#141e33);border:1px solid rgba(34,197,94,.45);box-shadow:0 16px 44px rgba(0,0,0,.55);font-size:.86rem;font-weight:600;opacity:0;transform:translateY(14px);transition:.28s ease}
+.toast.show{opacity:1;transform:none}
+.toast.warn{border-color:rgba(245,158,11,.5)}
+.toast.err{border-color:rgba(255,59,92,.55)}
+.toast-msg{flex:1;min-width:0}
+.toast-act{flex:none;padding:.42rem .8rem;border-radius:9px;border:1px solid rgba(255,153,0,.55);background:rgba(255,153,0,.1);color:var(--amazon2);font-weight:800;font-size:.78rem;transition:.18s}
+.toast-act:hover{background:rgba(255,153,0,.22)}
+
+noscript .ns{display:block;text-align:center;padding:40px 20px;color:var(--amber);font-weight:700}
+
+/* ============ MOBILE ============ */
+@media (max-width:900px){
+  .header-inner{flex-wrap:wrap;gap:8px;padding-block:8px}
+  .brand{order:0;width:40px;height:40px;font-size:1.3rem}
+  .status-chip{order:1;margin-left:auto;font-size:.72rem;padding:.38rem .65rem}
+  .auth-btn{order:2;min-height:40px;padding:.5rem .8rem;font-size:.82rem}
+  body:not(.authed) .auth-btn{margin-left:auto}
+  .header-strip{order:3;display:flex;width:100%;min-width:0;gap:10px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+  .nav-links{order:0}
+  .header-actions{order:1;margin-left:0}
+  .header-actions .btn{min-height:40px;padding:.5rem .8rem;font-size:.8rem}
+  .blob{animation:none}
+  .b1{width:340px;height:340px}.b2{width:300px;height:300px}.b3{width:340px;height:340px}
+}
+@media (max-width:640px){
+  .container{width:calc(100% - 24px)}
+  .hero{padding:34px 0 22px}
+  .admin-panel{padding:16px}
+  .admin-actions{display:grid;grid-template-columns:1fr}
+  .admin-actions .btn{width:100%;min-height:46px}
+  .preview-grid{grid-template-columns:1fr}
+  .pv-card{grid-template-columns:64px 1fr}
+  .pv-thumb{width:64px;height:64px}
+  .toolbar{flex-wrap:wrap}
+  .filter{flex:1;min-width:0}
+  .filter select{width:100%;min-width:0}
+  .grid{grid-template-columns:repeat(2,1fr);gap:10px}
+  .card .body{padding:10px;gap:6px}
+  .card .name{font-size:.82rem}
+  .card .desc{display:none}
+  .prices .now{font-size:1rem}
+  .prices .old{font-size:.7rem}
+  .badge{font-size:.64rem;padding:3px 7px;top:7px;left:7px}
+  .cat{font-size:.56rem}
+  .buy{font-size:.76rem;padding:.55rem .5rem;min-height:40px}
+  .sm-hide{display:none}
+  .card-admin .mini{min-height:36px;font-size:.85rem}
+  .overlay{align-items:flex-end;padding:0}
+  .modal{width:100%;max-height:92vh;max-height:92dvh;border-radius:18px 18px 0 0;transform:translateY(100%);opacity:1}
+  .overlay.open .modal{transform:none}
+  .modal-body{padding:16px}
+  .modal-head{padding:16px 16px 12px}
+  .modal-foot{padding:12px 16px calc(14px + env(safe-area-inset-bottom))}
+  .modal-foot .btn{min-height:48px}
+  .btn{min-height:44px}
+}
+@media (max-width:419px){
+  .form-grid{grid-template-columns:1fr}
+}
+@media (max-width:359px){
+  .grid{grid-template-columns:1fr}
+  .card .desc{display:-webkit-box}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}
+}
+</style>
+</head>
+<body>
+
+<div class="bg" aria-hidden="true">
+  <i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i>
+  <div class="grain"></div>
+</div>
+
+<!-- ============ HEADER ============ -->
+<header class="site-header" id="siteHeader">
+  <div class="container header-inner">
+    <a class="brand" href="#topo" aria-label="OfertasTop — início">🛒</a>
+    <span id="statusChip" class="status-chip admin-only" data-kind="pronto" role="status">☁️ Pronto</span>
+    <button id="btnAuth" class="btn btn-ghost auth-btn" type="button">🔓 Entrar</button>
+    <div class="header-strip">
+      <nav class="nav-links" aria-label="Seções">
+        <a href="#ofertas" id="navOfertas">Ofertas</a>
+        <a href="#topo" id="navTop" class="active">Top</a>
+      </nav>
+      <div class="header-actions admin-only">
+        <button id="btnSaveTop" class="btn btn-primary" type="button">☁️ Salvar no GitHub</button>
+        <a id="repoLink" class="btn btn-ghost" href="https://github.com" target="_blank" rel="noopener">🐙 Repositório</a>
+        <button id="btnExport" class="btn btn-ghost" type="button">📤 Exportar</button>
+        <button id="btnImport" class="btn btn-ghost" type="button">📥 Importar</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<noscript><span class="ns">Ative o JavaScript para carregar as ofertas e o painel de gerenciamento.</span></noscript>
+
+<main class="container">
+
+  <!-- ============ HERO ============ -->
+  <section class="hero" id="topo">
+    <h1><span class="flame">🔥</span> <span class="grad">As Melhores Ofertas da Amazon</span></h1>
+    <p>Produtos selecionados e recomendados com os melhores preços. Encontre tudo que você precisa!</p>
+  </section>
+
+  <!-- ============ ADMIN: ADICIONAR POR LINK ============ -->
+  <section class="admin-panel admin-only reveal" id="admin" aria-label="Adicionar produtos por link">
+    <h2>⚡ Adicionar Produtos por Link</h2>
+    <p>Cole um ou mais links de produtos Amazon (separados por <code>;</code> ou linha). Você pode revisar o nome e a imagem antes de gravar em <code>products.json</code> no GitHub.</p>
+    <textarea id="linksInput" class="links-input" rows="3" spellcheck="false"
+      placeholder="https://www.amazon.com.br/dp/B09B8VGCR8 ; https://amzn.to/3exemplo&#10;https://www.amazon.com.br/dp/B091G3WT74"
+      aria-label="Links de produtos Amazon"></textarea>
+    <div class="admin-actions">
+      <button id="btnFetchAll" class="btn btn-primary" type="button">🔍 Buscar Todos os Produtos</button>
+      <button id="btnSavePreview" class="btn btn-success" type="button" disabled>💾 Salvar Todos no GitHub</button>
+      <button id="btnDiscardPreview" class="btn btn-danger-ghost" type="button" disabled>✕ Descartar Todos</button>
+    </div>
+    <div class="pv-head" id="pvHead" hidden>🧾 Fila de revisão <span class="pv-count" id="pvCount">0</span></div>
+    <div class="preview-grid" id="previewGrid"></div>
+  </section>
+
+  <!-- ============ OFERTAS ============ -->
+  <section id="ofertas" aria-label="Lista de ofertas">
+    <div class="toolbar reveal">
+      <label class="filter"><span aria-hidden="true">🔍</span>
+        <select id="categoryFilter" aria-label="Filtrar por categoria">
+          <option value="Todos">Todos</option>
+        </select>
+      </label>
+      <span class="count" id="countLabel"></span>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="gridEmpty" hidden>
+      <span>🔎</span>
+      <p>Nenhuma oferta encontrada nesta categoria.</p>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="site-footer reveal">
+  <div class="container">
+    <p class="disc">* Como Associado Amazon, ganhamos com compras qualificadas. Os preços e disponibilidade podem mudar a qualquer momento.</p>
+    <p class="copy">© 2026 <b>OfertasTop</b> — Todos os direitos reservados.</p>
+  </div>
+</footer>
+
+<!-- ============ MODAL: AUTENTICAÇÃO GITHUB ============ -->
+<div class="overlay" id="authOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="authTitle">Autenticação via GitHub</h2>
+      <button class="modal-x" type="button" data-close aria-label="Fechar">✕</button>
+    </div>
+    <form id="authForm" novalidate>
+      <div class="modal-body">
+        <p class="sub">Autentique-se no GitHub com permissão <code>repo</code> para gerenciar os produtos em <code>products.json</code>.</p>
+        <a class="repo-pill loading" id="repoStatus" href="https://github.com" target="_blank" rel="noopener">
+          <span aria-hidden="true">📦</span><span id="repoStatusText">Detectando repositório...</span>
+        </a>
+        <a class="btn btn-outline btn-block" href="https://github.com/settings/tokens/new?scopes=repo&description=OfertasTop%20Admin" target="_blank" rel="noopener">1. Autenticar no GitHub e Gerar Token</a>
+        <label class="step-label" for="tokenInput">2. Cole o token gerado abaixo</label>
+        <div class="field" style="margin-bottom:0">
+          <input id="tokenInput" type="password" placeholder="ghp_… ou github_pat_…" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true">
+        </div>
+        <p class="form-err" id="authError" hidden></p>
+        <p class="hint">🔐 O token é guardado apenas neste navegador (localStorage).</p>
+      </div>
+      <div class="modal-foot">
+        <button id="btnValidate" class="btn btn-primary btn-block" type="submit">🔓 Validar Acesso no GitHub</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============ MODAL: EDITAR PRODUTO ============ -->
+<div class="overlay" id="editOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="editTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="editTitle">✏️ Editar Produto</h2>
+      <button class="modal-x" type="button" data-close aria-label="Fechar">✕</button>
+    </div>
+    <form id="editForm" novalidate>
+      <div class="modal-body">
+        <p class="sub">Ajuste o nome, a URL da imagem ou os demais dados e salve direto no GitHub.</p>
+        <div class="field">
+          <label for="fName">Nome do Produto</label>
+          <input id="fName" type="text" maxlength="180" required>
+        </div>
+        <div class="field">
+          <label for="fImage">URL da Imagem (opcional)</label>
+          <input id="fImage" type="url" inputmode="url" placeholder="https://…">
+        </div>
+        <div class="field">
+          <label for="fDesc">Descrição</label>
+          <textarea id="fDesc" rows="2" maxlength="240"></textarea>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="fPrice">Preço Atual</label>
+            <input id="fPrice" type="text" inputmode="decimal" placeholder="199,90">
+          </div>
+          <div class="field">
+            <label for="fOriginal">Preço Original</label>
+            <input id="fOriginal" type="text" inputmode="decimal" placeholder="299,90">
+          </div>
+          <div class="field">
+            <label for="fCategory">Categoria</label>
+            <input id="fCategory" type="text" list="catList" maxlength="40" placeholder="Eletrônicos">
+            <datalist id="catList"></datalist>
+          </div>
+          <div class="field">
+            <label for="fBadge">Selo (ex.: -30%)</label>
+            <input id="fBadge" type="text" maxlength="20" placeholder="-30%">
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label for="fUrl">Link de Afiliado Amazon</label>
+          <input id="fUrl" type="url" inputmode="url" placeholder="https://www.amazon.com.br/dp/…?tag=…" required>
+        </div>
+        <p class="form-err" id="editError" hidden></p>
+      </div>
+      <div class="modal-foot">
+        <button id="btnSaveEdit" class="btn btn-primary btn-block" type="submit">💾 Salvar Alterações no GitHub</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<input type="file" id="fileImport" accept=".json,application/json" hidden>
+
+<script>
+(function(){
+'use strict';
+
+/* ================= HELPERS ================= */
+const $ = s => document.querySelector(s);
+const store = {
+  get(k,f){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : f; }catch(e){ return f; } },
+  set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} },
+  del(k){ try{ localStorage.removeItem(k); }catch(e){} }
+};
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const safeUrl = u => /^https?:\/\//i.test(String(u||'').trim()) ? String(u).trim() : '';
+const safeImg = u => { u = String(u||'').trim(); return (/^https?:\/\//i.test(u) || /^data:image\//i.test(u)) ? u : ''; };
+const BRL = new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
+const fmt = n => BRL.format(n);
+function parsePrice(v){
+  if (typeof v === 'number' && isFinite(v)) return Math.round(v*100)/100;
+  let s = String(v == null ? '' : v).replace(/[^\d.,-]/g,'');
+  if (!s) return null;
+  if (s.indexOf(',') > -1) s = s.replace(/\./g,'').replace(',','.');
+  const n = parseFloat(s);
+  return (isFinite(n) && n >= 0) ? Math.round(n*100)/100 : null;
+}
+const num = v => { const n = parsePrice(v); return n == null ? null : n; };
+const discountBadge = p => (p.price != null && p.originalPrice != null && p.originalPrice > p.price)
+  ? '-' + Math.round((1 - p.price/p.originalPrice)*100) + '%' : '';
+function hashStr(s){ let h = 0; for (let i=0;i<s.length;i++){ h = (h*31 + s.charCodeAt(i))|0; } return Math.abs(h); }
+function b64utf8(str){
+  const bytes = new TextEncoder().encode(str); let bin = ''; const CH = 0x8000;
+  for (let i=0;i<bytes.length;i+=CH) bin += String.fromCharCode.apply(null, bytes.subarray(i,i+CH));
+  return btoa(bin);
+}
+function utf8b64(b64){
+  const bin = atob(String(b64||'').replace(/\s/g,'')); const bytes = new Uint8Array(bin.length);
+  for (let i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+function withTimeout(ms){ const c = new AbortController(); const t = setTimeout(()=>c.abort(), ms); return {signal:c.signal, clear:()=>clearTimeout(t)}; }
+
+/* ---- ilustrações SVG (fallback de imagens, nunca quebram) ---- */
+function tile(emoji,c1,c2){
+  const svg = "<svg xmlns='http://www.w3.org/2000/svg' width='600' height='600'>"
+    + "<defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='"+c1+"'/><stop offset='1' stop-color='"+c2+"'/></linearGradient></defs>"
+    + "<rect width='600' height='600' fill='url(#g)'/>"
+    + "<path d='M0 430 L600 170 L600 600 L0 600 Z' fill='rgba(255,255,255,.08)'/>"
+    + "<circle cx='300' cy='295' r='205' fill='rgba(255,255,255,.16)'/>"
+    + "<text x='300' y='318' font-size='225' text-anchor='middle' dominant-baseline='middle' font-family='Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji,sans-serif'>"+emoji+"</text></svg>";
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+const PAIRS = [['#7c3aed','#3b82f6'],['#ff6a00','#ff3b5c'],['#0ea5e9','#14b8a6'],['#e14eca','#7c3aed'],['#22c55e','#0ea5e9'],['#b45309','#ff9900'],['#06b6d4','#3b82f6'],['#ef4444','#f59e0b']];
+const CAT_EMOJI = {'Eletrônicos':'📱','Casa':'🏠','Games':'🎮','Cozinha':'☕','Acessórios':'🎧'};
+const CAT_COLORS = ['#ffb84d','#4da3ff','#34d399','#e14eca','#22d3ee','#a78bfa','#f59e0b','#ff6a8a'];
+function tileFor(p){
+  const key = (p && (p.category || p.name)) || 'Geral';
+  const pair = PAIRS[hashStr(key) % PAIRS.length];
+  return tile(CAT_EMOJI[p && p.category] || '🛒', pair[0], pair[1]);
+}
+const catColor = c => CAT_COLORS[hashStr(c||'Geral') % CAT_COLORS.length];
+
+/* ================= CATÁLOGO EMBUTIDO (fallback offline) ================= */
+const SEED = [
+  {id:'seed1',name:'Echo Dot 5ª geração | Smart Speaker com Alexa',description:'Som vibrante, graves 2x mais potentes e controle por voz com Alexa.',price:269,originalPrice:349,category:'Eletrônicos',badge:'-23%',url:'https://www.amazon.com.br/dp/B09B8VGCR8?tag=ofertastop-20',image:tile('🔊','#6d28d9','#3b82f6')},
+  {id:'seed2',name:'Fire TV Stick Lite com Controle Remoto por Voz Alexa',description:'Streaming em Full HD, setup em minutos e comandos de voz.',price:199,originalPrice:299,category:'Eletrônicos',badge:'-33%',url:'https://www.amazon.com.br/dp/B091G3WT74?tag=ofertastop-20',image:tile('📺','#ff6a00','#ff3b5c')},
+  {id:'seed3',name:'Kindle 11ª geração 16 GB | Tela de 6" antirreflexo',description:'Luz ajustável, semanas de bateria e milhões de livros.',price:499,originalPrice:599,category:'Eletrônicos',badge:'-17%',url:'https://www.amazon.com.br/dp/B09SWW583J?tag=ofertastop-20',image:tile('📖','#0ea5e9','#14b8a6')},
+  {id:'seed4',name:'Fone de Ouvido JBL Tune 520BT Bluetooth',description:'Até 57h de bateria, JBL Pure Bass e carregamento rápido.',price:199,originalPrice:279,category:'Acessórios',badge:'-29%',url:'https://www.amazon.com.br/dp/B0BT53X9QL?tag=ofertastop-20',image:tile('🎧','#e14eca','#7c3aed')},
+  {id:'seed5',name:'Mouse Gamer Logitech G203 LIGHTSYNC RGB',description:'Sensor de 8.000 DPI, 6 botões programáveis e design leve.',price:129,originalPrice:199,category:'Games',badge:'-35%',url:'https://www.amazon.com.br/dp/B087LP77HT?tag=ofertastop-20',image:tile('🖱️','#22c55e','#0ea5e9')},
+  {id:'seed6',name:'Cafeteira Oster Compacta com Jarra de Vidro',description:'Filtro permanente, função manter aquecido e placa removível.',price:179,originalPrice:249,category:'Cozinha',badge:'-28%',url:'https://www.amazon.com.br/dp/B07YQPLZ3F?tag=ofertastop-20',image:tile('☕','#b45309','#ff9900')},
+  {id:'seed7',name:'Lâmpada Inteligente Wi-Fi 10W | 16 milhões de cores',description:'Compatível com Alexa e Google, controle por app e voz.',price:59,originalPrice:89,category:'Casa',badge:'-34%',url:'https://www.amazon.com.br/dp/B08TG4K3S9?tag=ofertastop-20',image:tile('💡','#06b6d4','#3b82f6')},
+  {id:'seed8',name:'Echo Show 5 (3ª geração) com Alexa',description:'Tela inteligente de 5,5", som melhorado e chamadas de vídeo.',price:399,originalPrice:499,category:'Casa',badge:'-20%',url:'https://www.amazon.com.br/dp/B09B2SBHQK?tag=ofertastop-20',image:tile('⏰','#f59e0b','#ef4444')}
+];
+
+/* ================= ESTADO ================= */
+function inferRepo(){
+  try{
+    const h = location.hostname;
+    if (h.endsWith('.github.io')){
+      const owner = h.split('.')[0];
+      const seg = location.pathname.split('/').filter(Boolean)[0];
+      const name = (seg && !/\.html?$/i.test(seg)) ? seg : owner + '.github.io';
+      return {owner, name, branch:null};
+    }
+  }catch(e){}
+  return null;
+}
+const state = {
+  products: [], previews: [], filter: 'Todos',
+  token: store.get('ot_token', null),
+  user: null,
+  repo: store.get('ot_repo', null) || inferRepo(),
+  fileSha: null, remoteLoaded: false,
+  dirty: false, busySave: false, busyFetch: false,
+  pending: null, editingId: null
+};
+function normItem(it){
+  if (!it || typeof it !== 'object') return null;
+  return {
+    id: String(it.id || uid()),
+    name: String(it.name || 'Produto Amazon').trim().slice(0,180),
+    image: safeImg(it.image),
+    description: String(it.description || '').trim().slice(0,240),
+    price: num(it.price),
+    originalPrice: num(it.originalPrice),
+    category: (String(it.category || '').trim().slice(0,40)) || 'Geral',
+    badge: String(it.badge || '').trim().slice(0,20),
+    url: safeUrl(it.url)
+  };
+}
+const normArr = a => (Array.isArray(a) ? a : []).map(normItem).filter(Boolean);
+function cache(){ store.set('ot_cache', {products: state.products, ts: Date.now()}); }
+
+/* ================= DOM ================= */
+const els = {
+  header: $('#siteHeader'), status: $('#statusChip'),
+  btnAuth: $('#btnAuth'), btnSaveTop: $('#btnSaveTop'), repoLink: $('#repoLink'),
+  btnExport: $('#btnExport'), btnImport: $('#btnImport'), fileImport: $('#fileImport'),
+  navOfertas: $('#navOfertas'), navTop: $('#navTop'),
+  links: $('#linksInput'), btnFetchAll: $('#btnFetchAll'),
+  btnSavePreview: $('#btnSavePreview'), btnDiscardPreview: $('#btnDiscardPreview'),
+  previewGrid: $('#previewGrid'), pvHead: $('#pvHead'), pvCount: $('#pvCount'),
+  filter: $('#categoryFilter'), count: $('#countLabel'),
+  grid: $('#grid'), gridEmpty: $('#gridEmpty'), ofertas: $('#ofertas'),
+  authOverlay: $('#authOverlay'), authForm: $('#authForm'),
+  repoStatus: $('#repoStatus'), repoStatusText: $('#repoStatusText'),
+  tokenInput: $('#tokenInput'), btnValidate: $('#btnValidate'), authError: $('#authError'),
+  editOverlay: $('#editOverlay'), editForm: $('#editForm'), editError: $('#editError'),
+  fName: $('#fName'), fImage: $('#fImage'), fDesc: $('#fDesc'), fPrice: $('#fPrice'),
+  fOriginal: $('#fOriginal'), fCategory: $('#fCategory'), fBadge: $('#fBadge'), fUrl: $('#fUrl'),
+  catList: $('#catList'), toasts: $('#toasts')
+};
+
+/* ================= TOASTS ================= */
+function toast(msg, action, opts){
+  opts = opts || {};
+  const wrap = els.toasts;
+  while (wrap.children.length >= 3) wrap.firstChild.remove();
+  const t = document.createElement('div');
+  t.className = 'toast ' + (opts.tone || 'ok');
+  t.setAttribute('role','status');
+  const span = document.createElement('span');
+  span.className = 'toast-msg'; span.textContent = msg;
+  t.appendChild(span);
+  let timer;
+  const dismiss = () => { clearTimeout(timer); t.classList.remove('show'); setTimeout(()=>t.remove(), 260); };
+  if (action){
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'toast-act'; b.textContent = action.label;
+    b.addEventListener('click', () => { dismiss(); action.fn(); });
+    t.appendChild(b);
+  }
+  wrap.appendChild(t);
+  requestAnimationFrame(() => t.classList.add('show'));
+  timer = setTimeout(dismiss, opts.duration || (action ? 8000 : 5000));
+}
+
+/* ================= STATUS / AUTH UI ================= */
+function setStatus(kind){
+  let k = kind, text;
+  if (k === 'pronto' && state.dirty) k = 'dirty';
+  if (k === 'salvando') text = '☁️ Salvando…';
+  else if (k === 'erro') text = '⚠️ Erro ao salvar';
+  else if (k === 'dirty') text = '● Não salvo';
+  else text = '☁️ Pronto';
+  els.status.dataset.kind = k;
+  els.status.textContent = text;
+}
+function updateDirtyUI(){ els.btnSaveTop.classList.toggle('attention', state.dirty); }
+function isAuthed(){ return !!(state.token && state.user); }
+function updateAuthUI(){
+  const on = isAuthed();
+  document.body.classList.toggle('authed', on);
+  els.btnAuth.textContent = on ? '🔒 Sair' : '🔓 Entrar';
+  els.btnAuth.setAttribute('aria-label', on ? 'Sair da conta GitHub' : 'Entrar com GitHub');
+  updateRepoUI();
+}
+function updateRepoUI(){
+  if (state.repo){
+    const url = 'https://github.com/' + state.repo.owner + '/' + state.repo.name;
+    els.repoLink.href = url;
+    els.repoStatus.href = url;
+    els.repoStatusText.textContent = state.repo.owner + '/' + state.repo.name + (state.repo.branch ? ' (' + state.repo.branch + ')' : '');
+    els.repoStatus.classList.remove('loading');
+  } else {
+    els.repoLink.href = 'https://github.com';
+    els.repoStatus.href = 'https://github.com';
+    els.repoStatusText.textContent = 'Detectando repositório...';
+  }
+}
+
+/* ================= RENDER ================= */
+function categories(){
+  const set = new Set(state.products.map(p => p.category || 'Geral'));
+  return [...set].sort((a,b) => a.localeCompare(b,'pt-BR'));
+}
+function renderFilter(){
+  const cats = categories();
+  if (state.filter !== 'Todos' && cats.indexOf(state.filter) === -1) state.filter = 'Todos';
+  els.filter.innerHTML = '<option value="Todos">Todos</option>' +
+    cats.map(c => '<option value="'+esc(c)+'"'+(c===state.filter?' selected':'')+'>'+esc(c)+'</option>').join('');
+  els.catList.innerHTML = cats.map(c => '<option value="'+esc(c)+'">').join('');
+}
+function cardHTML(p, i){
+  const img = p.image || tileFor(p);
+  const badge = p.badge || discountBadge(p);
+  const cat = p.category || 'Geral';
+  const cc = catColor(cat);
+  const href = esc(p.url || '#');
+  const prices = (p.price != null)
+    ? '<div class="prices"><span class="now">'+fmt(p.price)+'</span>'
+      + ((p.originalPrice != null && p.originalPrice > p.price) ? '<span class="old">'+fmt(p.originalPrice)+'</span>' : '')
+      + '</div>'
+    : '';
+  return '<article class="card" data-id="'+esc(p.id)+'" style="--i:'+Math.min(i,10)+'">'
+    + '<a class="media" href="'+href+'" target="_blank" rel="noopener noreferrer sponsored" aria-label="'+esc(p.name)+' — ver na Amazon">'
+    +   '<img src="'+esc(img)+'" alt="'+esc(p.name)+'" loading="lazy" draggable="false">'
+    +   (badge ? '<span class="badge">'+esc(badge)+'</span>' : '')
+    + '</a>'
+    + '<div class="body">'
+    +   '<span class="cat" style="color:'+cc+';background:'+cc+'1f;border-color:'+cc+'4d">'+esc(cat)+'</span>'
+    +   '<h3 class="name"><a href="'+href+'" target="_blank" rel="noopener noreferrer sponsored">'+esc(p.name)+'</a></h3>'
+    +   (p.description ? '<p class="desc">'+esc(p.description)+'</p>' : '')
+    +   prices
+    +   '<a class="btn btn-primary buy" href="'+href+'" target="_blank" rel="noopener noreferrer sponsored">Ver na Amazon 🛒</a>'
+    +   '<div class="card-admin admin-only">'
+    +     '<button type="button" class="mini" data-action="edit" aria-label="Editar '+esc(p.name)+'">✏️<span class="sm-hide"> Editar</span></button>'
+    +     '<button type="button" class="mini danger" data-action="delete" aria-label="Excluir '+esc(p.name)+'">🗑️<span class="sm-hide"> Excluir</span></button>'
+    +   '</div>'
+    + '</div></article>';
+}
+function renderGrid(){
+  const items = state.filter === 'Todos' ? state.products : state.products.filter(p => (p.category||'Geral') === state.filter);
+  els.grid.innerHTML = items.map(cardHTML).join('');
+  els.gridEmpty.hidden = items.length > 0;
+  els.count.textContent = items.length + ' oferta' + (items.length === 1 ? '' : 's');
+}
+function renderAll(){
+  renderFilter(); renderGrid(); syncPreviews(); updateAuthUI(); updateDirtyUI();
+}
+
+/* ================= PRÉ-VISUALIZAÇÕES ================= */
+function buildPreviewNode(en){
+  const node = document.createElement('div');
+  node.className = 'pv-card'; node.dataset.pid = en.id;
+  node.innerHTML =
+      '<button type="button" class="pv-x" aria-label="Descartar este produto" title="Descartar este produto">✕</button>'
+    + '<div class="pv-thumb"><img alt="" draggable="false"></div>'
+    + '<div class="pv-fields">'
+    +   '<input class="pv-name" type="text" placeholder="Nome do produto" aria-label="Nome do produto" maxlength="180">'
+    +   '<input class="pv-img" type="url" inputmode="url" placeholder="URL da imagem (opcional)" aria-label="URL da imagem">'
+    +   '<div class="pv-meta"><span class="pv-asin"></span><span class="pv-price"></span><span class="pv-status"></span></div>'
+    + '</div>';
+  const nameI = node.querySelector('.pv-name'), imgI = node.querySelector('.pv-img');
+  nameI.addEventListener('input', () => { en.name = nameI.value; en.editedName = true; });
+  imgI.addEventListener('input', () => { en.image = imgI.value; en.editedImage = true; updatePreviewNode(node, en); });
+  node.querySelector('.pv-x').addEventListener('click', () => removePreview(en.id));
+  return node;
+}
+function updatePreviewNode(node, en){
+  const img = node.querySelector('.pv-thumb img');
+  const src = safeImg(en.image) || tileFor({category: en.category, name: en.name || en.url});
+  if (img.getAttribute('src') !== src) img.src = src;
+  const nameI = node.querySelector('.pv-name'), imgI = node.querySelector('.pv-img');
+  if (!en.editedName && document.activeElement !== nameI) nameI.value = en.name || '';
+  if (!en.editedImage && document.activeElement !== imgI) imgI.value = en.image || '';
+  node.querySelector('.pv-asin').textContent = en.asin || '—';
+  node.querySelector('.pv-price').textContent = en.price != null ? fmt(en.price) : '';
+  const st = node.querySelector('.pv-status');
+  st.className = 'pv-status ' + en.status;
+  st.textContent = en.status === 'loading' ? '⏳ buscando…' : en.status === 'ok' ? '✅ obtido' : '⚠️ revise';
+  st.title = en.status === 'warn' ? 'A leitura automática foi bloqueada — preencha nome e imagem manualmente.' : '';
+  node.classList.toggle('loading', en.status === 'loading');
+}
+function syncPreviews(){
+  const wrap = els.previewGrid, seen = new Set();
+  state.previews.forEach(en => {
+    seen.add(en.id);
+    let node = wrap.querySelector('[data-pid="' + en.id + '"]');
+    if (!node){ node = buildPreviewNode(en); wrap.appendChild(node); }
+    updatePreviewNode(node, en);
+  });
+  [...wrap.children].forEach(n => { if (!seen.has(n.dataset.pid)) n.remove(); });
+  els.pvHead.hidden = state.previews.length === 0;
+  els.pvCount.textContent = state.previews.length;
+  els.btnSavePreview.disabled = state.previews.length === 0 || state.busyFetch;
+  els.btnDiscardPreview.disabled = state.previews.length === 0;
+}
+function removePreview(id){
+  const idx = state.previews.findIndex(p => p.id === id);
+  if (idx < 0) return;
+  const [en] = state.previews.splice(idx, 1);
+  syncPreviews();
+  toast('✕ Produto removido da fila.', {label:'Desfazer', fn: () => { state.previews.splice(Math.min(idx, state.previews.length), 0, en); syncPreviews(); }});
+}
+
+/* ================= LEITURA AMAZON (proxies públicos) ================= */
+const AMZN_RE = /^https?:\/\/(?:[a-z0-9-]+\.)*(?:amazon\.(?:com?\.)?[a-z]{2,6}|amzn\.(?:to|eu|asia)|a\.co)(?:[\/?#]|$)/i;
+function parseLinks(raw){
+  const parts = String(raw||'').split(/[;\n\r]+/).map(s => s.trim().replace(/^["'<]+|["'>]+$/g,'')).filter(Boolean);
+  const seen = new Set(), out = [];
+  parts.forEach(u => { if (AMZN_RE.test(u) && !seen.has(u)){ seen.add(u); out.push(u); } });
+  return out;
+}
+function extractAsin(u){
+  const m = String(u||'').match(/(?:\/dp\/|\/gp\/product\/|\/gp\/aw\/d\/|\/product\/)([A-Z0-9]{10})(?=[\/?#]|$)/i)
+        || String(u||'').match(/\/([A-Z0-9]{10})(?:[\/?#]|$)/i);
+  return m ? m[1].toUpperCase() : null;
+}
+const px1 = u => 'https://api.allorigins.win/get?url=' + encodeURIComponent(u); px1.type = 'json';
+const px2 = u => 'https://corsproxy.io/?url=' + encodeURIComponent(u); px2.type = 'text';
+const PROXIES = [px1, px2];
+const abs = (src, base) => { try{ return new URL(src, base).href; }catch(e){ return ''; } };
+function parseAmazon(html, finalUrl){
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const meta = p => { const el = doc.querySelector('meta[property="'+p+'"]'); return el ? (el.getAttribute('content')||'').trim() : ''; };
+  const txt = sel => { const el = doc.querySelector(sel); return el ? el.textContent.trim() : ''; };
+  let name = meta('og:title') || txt('#productTitle');
+  if (!name){
+    const t = doc.title || '';
+    name = t.replace(/\s*[:|–-]\s*Amazon.*$/i,'').replace(/^Amazon[^:]*:\s*/i,'').trim();
+  }
+  let image = meta('og:image');
+  if (!image){
+    const li = doc.querySelector('#landingImage') || doc.querySelector('#imgBlkFront');
+    if (li) image = li.getAttribute('src') || '';
+    if (!image && li){
+      try{ image = Object.keys(JSON.parse(li.getAttribute('data-a-dynamic-image')||'{}'))[0] || ''; }catch(e){}
+    }
+  }
+  if (image) image = abs(image, finalUrl);
+  const priceSels = ['#corePriceDisplay_desktop_feature_div .priceToPay .a-offscreen','#corePriceDisplay_desktop_feature_div .a-price .a-offscreen','#corePrice_feature_div .a-price .a-offscreen','#priceblock_dealprice','#priceblock_ourprice','#price_inside_buybox','.a-price .a-offscreen'];
+  let price = null;
+  for (const s of priceSels){ const v = parsePrice(txt(s)); if (v != null){ price = v; break; } }
+  let original = null;
+  for (const s of ['.basisPrice .a-offscreen','#listPrice','.a-text-price .a-offscreen']){ const v = parsePrice(txt(s)); if (v != null){ original = v; break; } }
+  if (original != null && price != null && original <= price) original = null;
+  const crumbs = doc.querySelectorAll('#wayfinding-breadcrumbs_feature_div a');
+  const category = crumbs.length ? crumbs[crumbs.length-1].textContent.trim().slice(0,40) : '';
+  let description = '';
+  const bullets = doc.querySelectorAll('#feature-bullets li span.a-list-item');
+  for (const b of bullets){ const t = b.textContent.replace(/\s+/g,' ').trim(); if (t){ description = t.slice(0,200); break; } }
+  const canonical = doc.querySelector('link[rel="canonical"]');
+  const asin = extractAsin(finalUrl) || (canonical ? extractAsin(canonical.getAttribute('href')||'') : null);
+  return {name: name.slice(0,180), image, price, originalPrice: original, category, description, asin};
+}
+async function fetchProduct(url){
+  let lastErr;
+  for (const make of PROXIES){
+    const t = withTimeout(15000);
+    try{
+      const res = await fetch(make(url), {signal: t.signal, cache: 'no-store'});
+      t.clear();
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      let html, final = url;
+      if (make.type === 'json'){ const j = await res.json(); html = j.contents || ''; final = (j.status && j.status.url) || url; }
+      else html = await res.text();
+      if (html && html.length > 300){
+        if (/api\.captcha|Type the characters|Digite os caracteres/i.test(html)) throw new Error('captcha');
+        const data = parseAmazon(html, final);
+        data.asin = data.asin || extractAsin(url);
+        if (data.name || data.image) return data;
+        lastErr = new Error('parse');
+      }
+    }catch(e){ t.clear(); lastErr = e; }
+  }
+  throw lastErr || new Error('fetch');
+}
+async function runPool(items, worker, limit){
+  let i = 0;
+  const runners = Array.from({length: Math.min(limit, items.length)}, async () => {
+    while (i < items.length){ const idx = i++; await worker(items[idx], idx); }
+  });
+  await Promise.all(runners);
+}
+async function fetchAll(){
+  if (state.busyFetch) return;
+  const links = parseLinks(els.links.value);
+  if (!links.length){
+    els.links.classList.add('shake'); setTimeout(()=>els.links.classList.remove('shake'), 450);
+    toast(els.links.value.trim() ? '⚠️ Nenhum link Amazon válido encontrado.' : '⚠️ Cole ao menos um link Amazon.', null, {tone:'warn'});
+    return;
+  }
+  const existing = new Set(state.previews.map(p => p.url));
+  const fresh = links.filter(u => !existing.has(u));
+  if (!fresh.length){ toast('ℹ️ Esses links já estão na fila de revisão.'); return; }
+  const entries = fresh.map(u => ({
+    id: uid(), url: u, asin: extractAsin(u), name: '', image: '',
+    price: null, originalPrice: null, category: '', description: '',
+    status: 'loading', editedName: false, editedImage: false
+  }));
+  state.previews.push(...entries);
+  state.busyFetch = true;
+  els.btnFetchAll.disabled = true;
+  const orig = els.btnFetchAll.textContent;
+  els.btnFetchAll.textContent = '⏳ Buscando…';
+  syncPreviews();
+  let ok = 0, partial = 0;
+  await runPool(entries, async en => {
+    try{
+      const d = await fetchProduct(en.url);
+      if (!en.editedName) en.name = d.name || ('Produto Amazon ' + (d.asin || en.asin || '')).trim();
+      if (!en.editedImage) en.image = d.image || '';
+      en.price = d.price; en.originalPrice = d.originalPrice;
+      en.category = d.category || ''; en.description = d.description || '';
+      en.asin = d.asin || en.asin;
+      en.status = (d.name && d.image) ? 'ok' : 'warn';
+      ok++;
+    }catch(e){
+      if (!en.editedName) en.name = ('Produto Amazon ' + (en.asin || '')).trim();
+      en.status = 'warn'; partial++;
+    }
+    syncPreviews();
+  }, 2);
+  state.busyFetch = false;
+  els.btnFetchAll.disabled = false;
+  els.btnFetchAll.textContent = orig;
+  syncPreviews();
+  toast(partial
+    ? '🔍 ' + (ok+partial) + ' produto(s) na fila — ' + partial + ' precisa(m) de revisão manual.'
+    : '🔍 ' + ok + ' produto(s) prontos para revisão.', null, {tone: partial ? 'warn' : 'ok'});
+}
+function savePreviews(){
+  if (!state.previews.length){ toast('⚠️ Nada para salvar — busque produtos primeiro.', null, {tone:'warn'}); return; }
+  const add = state.previews.map(en => ({
+    id: uid(),
+    name: (en.name || ('Produto Amazon ' + (en.asin||''))).trim().slice(0,180),
+    image: safeImg(en.image),
+    description: en.description || '',
+    price: en.price, originalPrice: en.originalPrice,
+    category: en.category || 'Geral',
+    badge: discountBadge(en),
+    url: en.url
+  }));
+  const n = add.length;
+  commit(state.products.concat(add), 'Adiciona ' + n + ' produto(s) via OfertasTop', {
+    revertOnFail: true,
+    onSuccess: () => { state.previews = []; els.links.value = ''; syncPreviews(); }
+  });
+}
+function discardPreviews(){
+  if (!state.previews.length) return;
+  const snap = state.previews.slice();
+  state.previews = [];
+  syncPreviews();
+  toast('✕ Pré-visualizações descartadas.', {label:'Desfazer', fn: () => { state.previews = snap; syncPreviews(); }});
+}
+
+/* ================= GITHUB API ================= */
+const GH = 'https://api.github.com';
+async function gh(path, opts){
+  opts = opts || {};
+  const headers = {'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
+  if (state.token) headers.Authorization = 'Bearer ' + state.token;
+  if (opts.body) headers['Content-Type'] = 'application/json';
+  return fetch(GH + path, {method: opts.method || 'GET', headers, body: opts.body, cache: 'no-store'});
+}
+function contentsPath(){
+  const r = state.repo;
+  return '/repos/' + r.owner + '/' + r.name + '/contents/products.json' + (r.branch ? '?ref=' + encodeURIComponent(r.branch) : '');
+}
+function ghError(err){
+  const m = String((err && err.message) || err || '');
+  if (m === '401' || /Bad credentials/i.test(m)) return 'Sessão expirada — autentique novamente.';
+  if (/not accessible/i.test(m)) return 'Token sem permissão de escrita (escopo repo).';
+  if (/Failed to fetch|NetworkError|TypeError|abort/i.test(m)) return 'Falha de conexão — verifique a internet.';
+  return m || 'Erro desconhecido.';
+}
+function clearAuth(){
+  state.token = null; state.user = null;
+  store.del('ot_token'); store.del('ot_user');
+  updateAuthUI();
+}
+function authExpired(){
+  clearAuth();
+  openModal(els.authOverlay);
+  toast('🔒 Sessão expirada — autentique novamente.', null, {tone:'warn'});
+}
+async function hasProductsFile(owner, name, branch){
+  try{
+    const r = await gh('/repos/' + owner + '/' + name + '/contents/products.json' + (branch ? '?ref=' + encodeURIComponent(branch) : ''));
+    if (r.ok){ const j = await r.json(); state.fileSha = j.sha || null; return true; }
+  }catch(e){}
+  return false;
+}
+async function detectRepo(login){
+  const cached = store.get('ot_repo', null);
+  if (cached && cached.owner === login){
+    try{
+      const r = await gh('/repos/' + login + '/' + cached.name);
+      if (r.ok){ const j = await r.json(); return {owner: login, name: j.name, branch: j.default_branch}; }
+    }catch(e){}
+  }
+  const candidates = [login + '.github.io', 'ofertastop', 'ofertas-top', 'melhores-ofertas', 'amazon-ofertas'];
+  let firstExisting = null;
+  for (const name of candidates){
+    try{
+      const r = await gh('/repos/' + login + '/' + name);
+      if (r.ok){
+        const j = await r.json();
+        const repo = {owner: login, name: j.name, branch: j.default_branch};
+        if (!firstExisting) firstExisting = repo;
+        if (await hasProductsFile(login, j.name, j.default_branch)) return repo;
+      }
+    }catch(e){}
+  }
+  try{
+    const r = await gh('/user/repos?per_page=100&sort=pushed');
+    if (r.ok){
+      const list = (await r.json()).filter(x => !x.archived).slice(0, 30);
+      for (const it of list){
+        if (await hasProductsFile(it.owner.login, it.name, it.default_branch))
+          return {owner: it.owner.login, name: it.name, branch: it.default_branch};
+      }
+    }
+  }catch(e){}
+  return firstExisting;
+}
+async function refreshFromRepo(){
+  const r = await gh(contentsPath());
+  if (r.status === 404){ state.fileSha = null; state.remoteLoaded = true; return; }
+  if (r.status === 401){ clearAuth(); throw new Error('401'); }
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const j = await r.json();
+  state.fileSha = j.sha || null;
+  const arr = JSON.parse(utf8b64(j.content || ''));
+  if (!Array.isArray(arr)) throw new Error('products.json inválido');
+  state.products = normArr(arr);
+  state.remoteLoaded = true; state.dirty = false;
+  cache(); setStatus('pronto'); updateDirtyUI();
+}
+async function putFile(arr, message){
+  let sha = null;
+  const head = await gh(contentsPath());
+  if (head.ok){ sha = (await head.json()).sha || null; }
+  else if (head.status === 401){ authExpired(); throw new Error('401'); }
+  else if (head.status !== 404){ throw new Error('HTTP ' + head.status); }
+  const body = {message, content: b64utf8(JSON.stringify(arr, null, 2) + '\n')};
+  if (state.repo.branch) body.branch = state.repo.branch;
+  if (sha) body.sha = sha;
+  let res = await gh(contentsPath().split('?')[0], {method:'PUT', body: JSON.stringify(body)});
+  if (res.status === 409 || res.status === 422){
+    const h2 = await gh(contentsPath());
+    if (h2.ok) body.sha = (await h2.json()).sha; else delete body.sha;
+    res = await gh(contentsPath().split('?')[0], {method:'PUT', body: JSON.stringify(body)});
+  }
+  if (res.status === 401){ authExpired(); throw new Error('401'); }
+  if (!res.ok){
+    let m = 'HTTP ' + res.status;
+    try{ m = (await res.json()).message || m; }catch(e){}
+    throw new Error(m);
+  }
+  const j = await res.json();
+  state.fileSha = (j.content && j.content.sha) || null;
+  state.remoteLoaded = true;
+}
+async function commit(next, message, opts){
+  opts = opts || {};
+  if (!isAuthed()){
+    state.pending = () => commit(next, message, opts);
+    openModal(els.authOverlay);
+    toast('🔓 Autentique-se no GitHub para salvar.', null, {tone:'warn'});
+    return;
+  }
+  if (!state.repo){
+    openModal(els.authOverlay);
+    toast('⚠️ Nenhum repositório detectado para salvar.', null, {tone:'warn'});
+    return;
+  }
+  if (state.busySave){ toast('⏳ Já existe um salvamento em andamento…'); return; }
+  state.busySave = true;
+  const prev = state.products;
+  state.products = next;
+  state.dirty = true;
+  renderAll(); setStatus('salvando'); cache();
+  try{
+    await putFile(state.products, message);
+    state.dirty = false;
+    setStatus('pronto'); cache();
+    const undoFn = () => commit(prev, 'Desfaz última alteração via OfertasTop', {undo:false, successMsg:'↩️ Alteração desfeita.'});
+    toast(opts.successMsg || '✅ Salvo com sucesso!', opts.undo === false ? null : {label:'Desfazer', fn: undoFn});
+    if (opts.onSuccess) opts.onSuccess();
+  }catch(err){
+    if (opts.revertOnFail){
+      state.products = prev; state.dirty = false; renderAll(); setStatus('pronto');
+    } else {
+      setStatus('erro');
+    }
+    cache();
+    toast('⚠️ ' + ghError(err), (opts.revertOnFail || opts.undo === false) ? null : {label:'Desfazer', fn: () => {
+      state.products = prev; state.dirty = false; renderAll(); setStatus('pronto'); cache();
+    }}, {tone:'err'});
+  }finally{
+    state.busySave = false;
+    updateDirtyUI();
+  }
+}
+
+/* ================= AUTH ================= */
+async function validateToken(ev){
+  ev.preventDefault();
+  const tok = els.tokenInput.value.trim();
+  els.authError.hidden = true;
+  if (!tok){
+    els.tokenInput.classList.add('shake'); setTimeout(()=>els.tokenInput.classList.remove('shake'), 450);
+    els.authError.textContent = 'Cole o token gerado no passo 1.'; els.authError.hidden = false;
+    return;
+  }
+  els.btnValidate.disabled = true;
+  const orig = els.btnValidate.textContent;
+  els.btnValidate.textContent = '⏳ Validando…';
+  els.repoStatus.classList.add('loading');
+  els.repoStatusText.textContent = 'Detectando repositório...';
+  const prevToken = state.token;
+  state.token = tok;
+  try{
+    const r = await gh('/user');
+    if (r.status === 401 || r.status === 403){
+      state.token = prevToken;
+      els.authError.textContent = 'Token inválido ou sem permissão repo.'; els.authError.hidden = false;
+      els.repoStatus.classList.remove('loading');
+      return;
+    }
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const u = await r.json();
+    state.user = u.login;
+    store.set('ot_token', tok); store.set('ot_user', u.login);
+    updateAuthUI();
+    let repo = null;
+    try{ repo = await detectRepo(u.login); }catch(e){}
+    if (repo){
+      state.repo = repo; store.set('ot_repo', repo);
+      updateRepoUI();
+      try{ await refreshFromRepo(); renderAll(); }catch(e){}
+      closeModal(els.authOverlay);
+      toast('✅ Conectado como @' + u.login + ' — ' + repo.owner + '/' + repo.name + '.');
+      const p = state.pending; state.pending = null;
+      if (p) p();
+    } else {
+      updateRepoUI();
+      els.authError.textContent = 'Autenticado, mas nenhum repositório compatível foi encontrado. Crie um repositório (ex.: ' + u.login + '.github.io) e valide novamente.';
+      els.authError.hidden = false;
+      toast('⚠️ Autenticado, mas nenhum repositório foi detectado.', null, {tone:'warn'});
+    }
+  }catch(err){
+    state.token = prevToken;
+    els.repoStatus.classList.remove('loading');
+    els.authError.textContent = ghError(err); els.authError.hidden = false;
+  }finally{
+    els.btnValidate.disabled = false;
+    els.btnValidate.textContent = orig;
+  }
+}
+function logout(){
+  clearAuth();
+  state.pending = null;
+  toast('🔒 Sessão encerrada.');
+}
+
+/* ================= EDITAR / EXCLUIR ================= */
+function openEdit(p){
+  state.editingId = p.id;
+  els.fName.value = p.name;
+  els.fImage.value = p.image;
+  els.fDesc.value = p.description;
+  els.fPrice.value = p.price != null ? String(p.price).replace('.',',') : '';
+  els.fOriginal.value = p.originalPrice != null ? String(p.originalPrice).replace('.',',') : '';
+  els.fCategory.value = p.category;
+  els.fBadge.value = p.badge;
+  els.fUrl.value = p.url;
+  els.editError.hidden = true;
+  openModal(els.editOverlay);
+}
+function saveEdit(ev){
+  ev.preventDefault();
+  const name = els.fName.value.trim();
+  const url = safeUrl(els.fUrl.value);
+  if (!name || !url){
+    els.editError.textContent = 'Informe o nome do produto e um link de afiliado válido (https://…).';
+    els.editError.hidden = false;
+    (!name ? els.fName : els.fUrl).focus();
+    return;
+  }
+  const price = parsePrice(els.fPrice.value);
+  let original = parsePrice(els.fOriginal.value);
+  if (original != null && price != null && original <= price) original = null;
+  const updated = {
+    id: state.editingId,
+    name: name.slice(0,180),
+    image: safeImg(els.fImage.value),
+    description: els.fDesc.value.trim().slice(0,240),
+    price, originalPrice: original,
+    category: els.fCategory.value.trim().slice(0,40) || 'Geral',
+    badge: els.fBadge.value.trim().slice(0,20) || discountBadge({price, originalPrice: original}),
+    url
+  };
+  const idx = state.products.findIndex(p => p.id === state.editingId);
+  if (idx < 0){ toast('⚠️ Produto não encontrado.', null, {tone:'warn'}); closeModal(els.editOverlay); return; }
+  const next = state.products.slice();
+  next[idx] = updated;
+  closeModal(els.editOverlay);
+  commit(next, 'Atualiza produto: ' + updated.name);
+}
+function deleteProduct(p){
+  commit(state.products.filter(x => x.id !== p.id), 'Remove produto: ' + p.name);
+}
+
+/* ================= EXPORTAR / IMPORTAR ================= */
+function exportJSON(){
+  const blob = new Blob([JSON.stringify(state.products, null, 2) + '\n'], {type:'application/json;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'products.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  toast('📤 products.json exportado.');
+}
+async function importJSON(file){
+  try{
+    const text = await file.text();
+    const arr = JSON.parse(text);
+    if (!Array.isArray(arr)) throw new Error('formato');
+    const items = normArr(arr);
+    if (!items.length) throw new Error('vazio');
+    const prev = state.products, prevDirty = state.dirty;
+    state.products = items;
+    state.dirty = true; state.remoteLoaded = true;
+    renderAll(); setStatus('pronto'); cache();
+    toast('📥 ' + items.length + ' produto(s) importados — clique em “☁️ Salvar no GitHub” para publicar.', {label:'Desfazer', fn: () => {
+      state.products = prev; state.dirty = prevDirty; renderAll(); setStatus('pronto'); cache();
+    }}, {duration: 9000});
+  }catch(e){
+    toast('⚠️ Arquivo inválido — envie um products.json com uma lista de produtos.', null, {tone:'err'});
+  }
+}
+
+/* ================= MODAIS ================= */
+const modalStack = [];
+const closeTimers = new Map();
+function openModal(overlay){
+  clearTimeout(closeTimers.get(overlay));
+  if (modalStack.indexOf(overlay) === -1){
+    overlay._opener = document.activeElement;
+    modalStack.push(overlay);
+  }
+  overlay.hidden = false;
+  document.documentElement.classList.add('modal-open');
+  requestAnimationFrame(() => requestAnimationFrame(() => overlay.classList.add('open')));
+  const focusable = overlay.querySelector('input:not([type=hidden]), textarea, select, .modal-foot button, a.btn');
+  setTimeout(() => { if (focusable) focusable.focus(); }, 120);
+}
+function closeModal(overlay){
+  const i = modalStack.indexOf(overlay);
+  if (i > -1) modalStack.splice(i, 1);
+  overlay.classList.remove('open');
+  closeTimers.set(overlay, setTimeout(() => { overlay.hidden = true; }, 280));
+  if (!modalStack.length) document.documentElement.classList.remove('modal-open');
+  if (overlay._opener && document.contains(overlay._opener)) overlay._opener.focus();
+}
+function trapTab(overlay, e){
+  const f = [...overlay.querySelectorAll('a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])')]
+    .filter(el => el.offsetParent !== null);
+  if (!f.length) return;
+  const first = f[0], last = f[f.length-1];
+  if (e.shiftKey && document.activeElement === first){ last.focus(); e.preventDefault(); }
+  else if (!e.shiftKey && document.activeElement === last){ first.focus(); e.preventDefault(); }
+}
+[els.authOverlay, els.editOverlay].forEach(ov => {
+  ov.addEventListener('click', e => { if (e.target === ov) closeModal(ov); });
+  ov.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeModal(ov)));
+  ov.addEventListener('keydown', e => { if (e.key === 'Tab') trapTab(ov, e); });
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && modalStack.length) closeModal(modalStack[modalStack.length-1]);
+});
+
+/* ================= CARREGAMENTO INICIAL ================= */
+async function initialLoad(){
+  let done = false;
+  if (state.repo){
+    try{ await refreshFromRepo(); done = true; }catch(e){}
+  }
+  if (!done){
+    try{
+      const r = await fetch('./products.json', {cache:'no-store'});
+      if (r.ok){
+        const j = await r.json();
+        if (Array.isArray(j)){ state.products = normArr(j); done = true; }
+      }
+    }catch(e){}
+  }
+  if (!done && state.repo){
+    const branches = state.repo.branch ? [state.repo.branch] : ['main','master'];
+    for (const b of branches){
+      try{
+        const r = await fetch('https://raw.githubusercontent.com/' + state.repo.owner + '/' + state.repo.name + '/' + b + '/products.json?t=' + Date.now(), {cache:'no-store'});
+        if (r.ok){
+          const j = await r.json();
+          if (Array.isArray(j)){ state.products = normArr(j); state.repo.branch = b; done = true; break; }
+        }
+      }catch(e){}
+    }
+  }
+  if (!done){
+    const c = store.get('ot_cache', null);
+    state.products = normArr(c && c.products && c.products.length ? c.products : SEED);
+  }
+  cache();
+  renderAll();
+}
+async function silentAuth(){
+  if (!state.token) return;
+  try{
+    const r = await gh('/user');
+    if (r.ok){
+      const u = await r.json();
+      state.user = u.login;
+      updateAuthUI();
+      let repo = null;
+      try{ repo = await detectRepo(u.login); }catch(e){}
+      if (repo){
+        state.repo = repo; store.set('ot_repo', repo); updateRepoUI();
+        try{ await refreshFromRepo(); renderAll(); }catch(e){}
+      }
+    } else if (r.status === 401){
+      clearAuth();
+      toast('🔒 Sessão expirada — autentique novamente.', null, {tone:'warn'});
+    }
+  }catch(e){ /* offline: mantém modo público */ }
+}
+
+/* ================= EVENTOS ================= */
+els.btnAuth.addEventListener('click', () => {
+  if (isAuthed()) logout();
+  else { els.tokenInput.value = state.token || ''; els.authError.hidden = true; openModal(els.authOverlay); }
+});
+els.authForm.addEventListener('submit', validateToken);
+els.editForm.addEventListener('submit', saveEdit);
+els.btnSaveTop.addEventListener('click', () => commit(state.products.slice(), 'Publica catálogo via OfertasTop', {undo:false}));
+els.btnExport.addEventListener('click', exportJSON);
+els.btnImport.addEventListener('click', () => els.fileImport.click());
+els.fileImport.addEventListener('change', () => {
+  const f = els.fileImport.files && els.fileImport.files[0];
+  if (f) importJSON(f);
+  els.fileImport.value = '';
+});
+els.btnFetchAll.addEventListener('click', fetchAll);
+els.btnSavePreview.addEventListener('click', savePreviews);
+els.btnDiscardPreview.addEventListener('click', discardPreviews);
+els.filter.addEventListener('change', () => { state.filter = els.filter.value; renderGrid(); });
+els.grid.addEventListener('click', e => {
+  const btn = e.target.closest('[data-action]');
+  if (!btn) return;
+  const id = btn.closest('[data-id]') && btn.closest('[data-id]').dataset.id;
+  const p = state.products.find(x => x.id === id);
+  if (!p) return;
+  if (btn.dataset.action === 'edit') openEdit(p);
+  else if (btn.dataset.action === 'delete') deleteProduct(p);
+});
+els.grid.addEventListener('error', e => {
+  const img = e.target;
+  if (img.tagName === 'IMG' && !img.dataset.fb){
+    img.dataset.fb = '1';
+    const id = img.closest('[data-id]') && img.closest('[data-id]').dataset.id;
+    img.src = tileFor(state.products.find(x => x.id === id));
+  }
+}, true);
+window.addEventListener('beforeunload', e => {
+  if (state.dirty){ e.preventDefault(); e.returnValue = ''; }
+});
+
+/* header: altura, sombra e navegação ativa */
+function setHeaderH(){
+  document.documentElement.style.setProperty('--header-h', els.header.offsetHeight + 'px');
+}
+if ('ResizeObserver' in window) new ResizeObserver(setHeaderH).observe(els.header);
+window.addEventListener('resize', setHeaderH);
+let scrollTick = false;
+function onScroll(){
+  if (scrollTick) return;
+  scrollTick = true;
+  requestAnimationFrame(() => {
+    scrollTick = false;
+    els.header.classList.toggle('scrolled', window.scrollY > 8);
+    const top = els.ofertas.getBoundingClientRect().top + window.scrollY;
+    const atOfertas = window.scrollY + els.header.offsetHeight + 60 >= top;
+    els.navOfertas.classList.toggle('active', atOfertas);
+    els.navTop.classList.toggle('active', !atOfertas);
+  });
+}
+window.addEventListener('scroll', onScroll, {passive:true});
+
+/* reveals */
+if ('IntersectionObserver' in window){
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(en => { if (en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); } });
+  }, {threshold:.08});
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+} else {
+  document.querySelectorAll('.reveal').forEach(el => el.classList.add('in'));
+}
+
+/* ================= INIT ================= */
+const cached = store.get('ot_cache', null);
+state.products = normArr(cached && cached.products && cached.products.length ? cached.products : SEED);
+renderAll();
+setStatus('pronto');
+setHeaderH();
+onScroll();
+initialLoad();
+silentAuth();
+
+})();
+</script>
+</body>
+</html>
