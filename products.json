@@ -9,5 +9,16 @@
     "category": "Streaming",
     "link": "https://www.amazon.com.br/dp/B092D1JNSR?tag=seutag-20",
     "badge": "-33%"
+  },
+  {
+    "id": 1796315721737,
+    "name": "Oferta Selecionada",
+    "description": "Produto disponível na Amazon. Clique para ver mais detalhes.",
+    "image": "https://ws-na.amazon-adsystem.com/widgets/q?_encoding=UTF8&ASIN=B07C3BCJN8&Format=_SL500_&ID=AsinImage&MarketPlace=BR&ServiceVersion=20070822",
+    "price": "",
+    "originalPrice": "",
+    "category": "",
+    "link": "https://www.amazon.com.br/dp/B07C3BCJN8?lv=shuf&channelId=704&plpRedirect=mhFallback&th=1&linkCode=ll2&tag=amz10318-20&linkId=a21a01f788578f123fbe943b276e44e8&ref_=as_li_ss_tl",
+    "badge": ""
   }
 ]
