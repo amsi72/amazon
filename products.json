@@ -1,0 +1,24 @@
+[
+  {
+    "id": 1700000000002,
+    "name": "Kindle 11ª Geração 16GB",
+    "description": "O Kindle mais leve e compacto. Tela antirreflexo de 6 polegadas com resolução de 300 ppi.",
+    "image": "https://m.media-amazon.com/images/I/71BbMCBxTaL._AC_SL1200_.jpg",
+    "price": "R$ 349,90",
+    "originalPrice": "R$ 499,90",
+    "category": "E-readers",
+    "link": "https://www.amazon.com.br/dp/B08N9F3Z5T?tag=seutag-20",
+    "badge": "-30%"
+  },
+  {
+    "id": 1700000000003,
+    "name": "Fire TV Stick 4K com Alexa",
+    "description": "Streaming em 4K Ultra HD com Dolby Vision e controle por voz com Alexa.",
+    "image": "https://m.media-amazon.com/images/I/51YcBSPb2mL._AC_SL1000_.jpg",
+    "price": "R$ 299,90",
+    "originalPrice": "R$ 449,90",
+    "category": "Streaming",
+    "link": "https://www.amazon.com.br/dp/B092D1JNSR?tag=seutag-20",
+    "badge": "-33%"
+  }
+]
